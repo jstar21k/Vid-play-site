@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#070b16" />
+  <title>Membership Checkout</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://sdk.cashfree.com/js/v3/cashfree.js"></script>
+  <style>
+    :root {
+      --bg: var(--tg-theme-bg-color, #070b16);
+      --surface: var(--tg-theme-secondary-bg-color, #11182d);
+      --border: rgba(148, 163, 255, 0.16);
+      --text: var(--tg-theme-text-color, #f4f7ff);
+      --muted: var(--tg-theme-hint-color, #94a3b8);
+      --accent: var(--tg-theme-button-color, #6366f1);
+      --accent-text: var(--tg-theme-button-text-color, #ffffff);
+      --good: #10b981;
+      --warn: #f59e0b;
+      --bad: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      line-height: 1.5;
+      overflow-x: clip;
+    }
+    .wrap { width: min(480px, calc(100% - 22px)); margin: 0 auto; padding: 16px 0 36px; }
+    .head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .title-bar { font-size: 1.02rem; font-weight: 800; }
+    .user-pill { padding: 5px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; background: rgba(99, 102, 241, 0.16); border: 1px solid rgba(99, 102, 241, 0.35); color: var(--text); }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.32);
+    }
+    .tag { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.03em; background: rgba(99, 102, 241, 0.18); color: #c7d2fe; margin-bottom: 10px; }
+    .tag.good { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; }
+    .tag.warn { background: rgba(245, 158, 11, 0.16); color: #fcd34d; }
+    .tag.bad { background: rgba(239, 68, 68, 0.16); color: #fca5a5; }
+    h1 { margin: 0 0 6px; font-size: 1.28rem; letter-spacing: -0.02em; }
+    .sub { margin: 0 0 16px; color: var(--muted); font-size: 0.88rem; }
+    .plans { display: grid; gap: 11px; }
+    .plan-item {
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 15px;
+      padding: 14px;
+      display: grid;
+      gap: 8px;
+    }
+    .plan-item.active { border-color: var(--accent); background: rgba(99, 102, 241, 0.08); }
+    .plan-top { display: flex; justify-content: space-between; align-items: start; gap: 10px; }
+    .plan-name { font-weight: 800; font-size: 1rem; }
+    .plan-meta { font-size: 0.8rem; color: var(--muted); }
+    .price-box { text-align: right; white-space: nowrap; }
+    .price-now { font-size: 1.2rem; font-weight: 900; }
+    .price-old { font-size: 0.78rem; color: var(--muted); text-decoration: line-through; margin-left: 4px; }
+    .offer-badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 0.7rem; font-weight: 700; background: rgba(16, 185, 129, 0.16); color: #6ee7b7; margin-top: 3px; }
+    .plan-desc { font-size: 0.83rem; color: var(--muted); margin: 0; white-space: pre-line; }
+    .summary { background: rgba(0, 0, 0, 0.25); border: 1px solid var(--border); border-radius: 14px; padding: 13px; display: grid; gap: 8px; margin-bottom: 16px; }
+    .row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 0.88rem; }
+    .row .k { color: var(--muted); }
+    .row .v { font-weight: 700; text-align: right; word-break: break-all; }
+    .btn {
+      width: 100%;
+      min-height: 46px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 0;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+    .btn[disabled] { opacity: 0.6; cursor: not-allowed; }
+    .btn-ghost { margin-top: 9px; background: rgba(255, 255, 255, 0.06); color: var(--text); border: 1px solid var(--border); font-weight: 600; }
+    .err { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.35); color: #fecaca; font-size: 0.84rem; display: none; }
+    .foot { margin-top: 14px; text-align: center; font-size: 0.77rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="head">
+      <div class="title-bar">Membership Plans</div>
+      <div class="user-pill" id="user-pill">Verifying...</div>
+    </div>
+
+    <div class="card" id="app">
+      <span class="tag">Telegram Mini App</span>
+      <h1>Loading your plans...</h1>
+      <p class="sub">Checking your personal rates and validity options.</p>
+    </div>
+
+    <div class="foot">Secured UPI Checkout &middot; Rates &amp; validity matched to your Telegram account</div>
+  </div>
+
+  <script>
+    const API_BASE = "https://vip-payment-bot.abhayrawani122-mini-earn.workers.dev";
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    const params = new URLSearchParams(location.search);
+    const linkToken = (params.get("t") || "").trim();
+    const orderIdParam = (params.get("order_id") || "").trim();
+    const sigParam = (params.get("s") || "").trim();
+    const planHint = (params.get("plan") || "").trim().toLowerCase();
+    const initData = tg && tg.initData ? tg.initData : "";
+
+    const app = document.getElementById("app");
+    const userPill = document.getElementById("user-pill");
+    let sessionPlans = [];
+    let currentOrder = null;
+    let pollTimer = null;
+    let modalOpening = false;
+
+    function stopPolling() {
+      if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+    }
+    window.addEventListener("pagehide", stopPolling);
+
+    function esc(v) {
+      return String(v ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[ch]));
+    }
+
+    function showPaidBill(data, sig) {
+      stopPolling();
+      if (tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
+      app.innerHTML = `
+        <span class="tag good">Membership Bill &middot; PAID</span>
+        <h1>${esc(data.title)}</h1>
+        <p class="sub">Payment confirmed for your Telegram membership pass.</p>
+        <div class="summary">
+          <div class="row"><span class="k">Plan</span><span class="v">${esc(data.title)}</span></div>
+          <div class="row"><span class="k">Channel</span><span class="v">${esc(data.channel_name || data.title)}</span></div>
+          <div class="row"><span class="k">Validity</span><span class="v">${esc(data.duration_label)}</span></div>
+          ${data.has_discount ? `<div class="row"><span class="k">Applied Rate</span><span class="v">${esc(data.discount_label || "Special Rate")} (Base ₹${Number(data.base_amount)})</span></div>` : ""}
+          <div class="row"><span class="k">Amount Paid</span><span class="v">₹${Number(data.amount)} ${esc(data.currency || "INR")}</span></div>
+          <div class="row"><span class="k">Order ID</span><span class="v">${esc(data.order_id)}</span></div>
+          ${data.utr ? `<div class="row"><span class="k">Bank UTR</span><span class="v">${esc(data.utr)}</span></div>` : ""}
+          <div class="row"><span class="k">Status</span><span class="v" style="color: var(--good)">PAID</span></div>
+        </div>
+        ${tg ? `<button class="btn" id="close-tg-btn" type="button">Return to Telegram Chat</button>` : `<a class="btn" href="/">Done</a>`}
+      `;
+      const closeBtn = document.getElementById("close-tg-btn");
+      if (closeBtn && tg) closeBtn.onclick = () => tg.close();
+    }
+
+    async function checkTgStatusOnce(orderId, sig) {
+      const res = await fetch(`${API_BASE}/tg/order-status?order_id=${encodeURIComponent(orderId)}&s=${encodeURIComponent(sig)}`, {
+        mode: "cors",
+        cache: "no-store"
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) throw new Error(data.error || "Unable to verify status.");
+      return data;
+    }
+
+    async function loadReceiptView(orderId, sig, attempt = 0) {
+      userPill.textContent = "Receipt";
+      try {
+        const data = await checkTgStatusOnce(orderId, sig);
+        if (data.paid) return showPaidBill(data, sig);
+        const expired = data.status === "EXPIRED" || data.status === "TERMINATED";
+        app.innerHTML = `
+          <span class="tag ${expired ? "bad" : "warn"}">${expired ? "Expired" : "Pending Verification"}</span>
+          <h1>${esc(data.title)}</h1>
+          <p class="sub">${expired ? "Payment session expired." : "Checking UPI confirmation automatically..."}</p>
+          <div class="summary">
+            <div class="row"><span class="k">Channel</span><span class="v">${esc(data.channel_name || data.title)}</span></div>
+            <div class="row"><span class="k">Validity</span><span class="v">${esc(data.duration_label)}</span></div>
+            <div class="row"><span class="k">Amount</span><span class="v">₹${Number(data.amount)} INR</span></div>
+            <div class="row"><span class="k">Order ID</span><span class="v">${esc(data.order_id)}</span></div>
+            <div class="row"><span class="k">Status</span><span class="v">${esc(data.status)}</span></div>
+          </div>
+          ${expired ? "" : `<button class="btn" id="refresh-btn" type="button">Refresh Status</button>`}
+        `;
+        if (!expired) {
+          document.getElementById("refresh-btn").onclick = () => loadReceiptView(orderId, sig, attempt + 1);
+          if (attempt < 15) setTimeout(() => loadReceiptView(orderId, sig, attempt + 1), 3500);
+        }
+      } catch (err) {
+        app.innerHTML = `<span class="tag bad">Error</span><h1>Verification unavailable</h1><p class="sub">${esc(err.message)}</p>`;
+      }
+    }
+
+    async function startPlanPayment(plan, btn, errBox, verifyBtn) {
+      if (modalOpening) return;
+      modalOpening = true;
+      errBox.style.display = "none";
+      btn.disabled = true;
+      const orig = btn.textContent;
+      btn.textContent = "Opening UPI Checkout...";
+
+      try {
+        if (typeof window.Cashfree !== "function") {
+          throw new Error("Payment SDK failed to load. Please retry.");
+        }
+        if (!currentOrder || currentOrder.plan_key !== plan.plan_key) {
+          const res = await fetch(`${API_BASE}/tg/create-order`, {
+            method: "POST",
+            mode: "cors",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              init_data: initData || undefined,
+              token: linkToken || undefined,
+              plan_key: plan.plan_key
+            })
+          });
+          const data = await res.json();
+          if (!res.ok || !data.ok || !data.payment_session_id) {
+            throw new Error(data.error || "Could not start payment.");
+          }
+          currentOrder = {
+            plan_key: plan.plan_key,
+            order_id: data.order_id,
+            sig: data.sig,
+            payment_session_id: data.payment_session_id
+          };
+          const ordEl = document.getElementById("tg-ord-id");
+          if (ordEl) ordEl.textContent = currentOrder.order_id;
+          if (verifyBtn) verifyBtn.style.display = "inline-flex";
+        }
+
+        stopPolling();
+        let ticks = 0;
+        pollTimer = setInterval(async () => {
+          ticks += 1;
+          if (ticks > 90) { stopPolling(); return; }
+          try {
+            const st = await checkTgStatusOnce(currentOrder.order_id, currentOrder.sig);
+            if (st.paid) showPaidBill(st, currentOrder.sig);
+          } catch {}
+        }, 3500);
+
+        const cashfree = window.Cashfree({ mode: "production" });
+        const result = await cashfree.checkout({
+          paymentSessionId: currentOrder.payment_session_id,
+          redirectTarget: "_modal"
+        });
+        const latest = await checkTgStatusOnce(currentOrder.order_id, currentOrder.sig).catch(() => null);
+        if (latest && latest.paid) {
+          showPaidBill(latest, currentOrder.sig);
+          return;
+        }
+        if (latest && (latest.status === "EXPIRED" || latest.status === "TERMINATED")) {
+          currentOrder = null;
+          stopPolling();
+        }
+        if (result && result.error) {
+          errBox.textContent = result.error.message || "Payment modal closed.";
+          errBox.style.display = "block";
+        }
+      } catch (err) {
+        errBox.textContent = err.message || "Checkout error.";
+        errBox.style.display = "block";
+      } finally {
+        modalOpening = false;
+        btn.disabled = false;
+        btn.textContent = orig;
+      }
+    }
+
+    function renderPlanCheckout(plan, checkoutEnabled) {
+      if (tg?.BackButton) {
+        tg.BackButton.show();
+        tg.BackButton.onClick(() => renderPlanList(checkoutEnabled));
+      }
+      app.innerHTML = `
+        <span class="tag">${esc(plan.channel_name || plan.title)}</span>
+        <h1>${esc(plan.title)}</h1>
+        <p class="sub">${esc(plan.description || "")}</p>
+        <div class="summary">
+          <div class="row"><span class="k">Channel Access</span><span class="v">${esc(plan.channel_name || plan.title)}</span></div>
+          <div class="row"><span class="k">Validity</span><span class="v">${esc(plan.duration_label)}</span></div>
+          ${plan.has_discount ? `<div class="row"><span class="k">Your Offer</span><span class="v" style="color: var(--good)">${esc(plan.discount_label || "Personal Rate")} (₹${Number(plan.base_amount)} &rarr; ₹${Number(plan.amount)})</span></div>` : ""}
+          <div class="row"><span class="k">Order ID</span><span class="v" id="tg-ord-id">${currentOrder && currentOrder.plan_key === plan.plan_key ? esc(currentOrder.order_id) : "Ready"}</span></div>
+          <div class="row"><span class="k">Payable Amount</span><span class="v" style="font-size:1.25rem;">₹${Number(plan.amount)} INR</span></div>
+        </div>
+        <button class="btn" id="tg-pay-btn" type="button" ${checkoutEnabled === false ? "disabled" : ""}>
+          ${checkoutEnabled === false ? "Checkout Temporarily Unavailable" : `Pay ₹${Number(plan.amount)} via UPI`}
+        </button>
+        <button class="btn btn-ghost" id="tg-verify-btn" type="button" style="display:none;">Verify Payment Status</button>
+        <button class="btn btn-ghost" id="tg-back-btn" type="button">All Plans</button>
+        <div class="err" id="tg-err"></div>
+      `;
+      const payBtn = document.getElementById("tg-pay-btn");
+      const verifyBtn = document.getElementById("tg-verify-btn");
+      const backBtn = document.getElementById("tg-back-btn");
+      const errBox = document.getElementById("tg-err");
+      backBtn.onclick = () => renderPlanList(checkoutEnabled);
+      if (checkoutEnabled !== false) {
+        payBtn.onclick = () => startPlanPayment(plan, payBtn, errBox, verifyBtn);
+        verifyBtn.onclick = async () => {
+          if (!currentOrder) return;
+          verifyBtn.disabled = true;
+          verifyBtn.textContent = "Checking...";
+          try {
+            const st = await checkTgStatusOnce(currentOrder.order_id, currentOrder.sig);
+            if (st.paid) return showPaidBill(st, currentOrder.sig);
+            errBox.textContent = `Status: ${st.status}`;
+            errBox.style.display = "block";
+          } catch (e) {
+            errBox.textContent = e.message;
+            errBox.style.display = "block";
+          } finally {
+            verifyBtn.disabled = false;
+            verifyBtn.textContent = "Verify Payment Status";
+          }
+        };
+      }
+    }
+
+    function renderPlanList(checkoutEnabled) {
+      if (tg?.BackButton) tg.BackButton.hide();
+      if (!sessionPlans.length) {
+        app.innerHTML = `<span class="tag warn">No Plans</span><h1>No active plans available</h1><p class="sub">All eligible plans for your account are currently unavailable.</p>`;
+        return;
+      }
+      app.innerHTML = `
+        <span class="tag">Your Account Plans</span>
+        <h1>Choose Membership</h1>
+        <p class="sub">Prices, discounts, and validity shown below are tailored for your Telegram account.</p>
+        <div class="plans">
+          ${sessionPlans.map((p, idx) => `
+            <div class="plan-item">
+              <div class="plan-top">
+                <div>
+                  <div class="plan-name">${esc(p.title)}</div>
+                  <div class="plan-meta">${esc(p.channel_name)} &middot; ${esc(p.duration_label)}</div>
+                  ${p.has_discount ? `<div class="offer-badge">${esc(p.discount_label || "Special Rate")}</div>` : ""}
+                </div>
+                <div class="price-box">
+                  <span class="price-now">₹${Number(p.amount)}</span>
+                  ${p.has_discount ? `<span class="price-old">₹${Number(p.base_amount)}</span>` : ""}
+                </div>
+              </div>
+              ${p.description ? `<p class="plan-desc">${esc(p.description)}</p>` : ""}
+              <button class="btn" type="button" data-pick="${idx}" ${checkoutEnabled === false ? "disabled" : ""}>
+                Select &middot; ₹${Number(p.amount)}
+              </button>
+            </div>
+          `).join("")}
+        </div>
+      `;
+      app.querySelectorAll("[data-pick]").forEach((btn) => {
+        btn.onclick = () => renderPlanCheckout(sessionPlans[Number(btn.dataset.pick)], checkoutEnabled);
+      });
+    }
+
+    async function boot() {
+      if (orderIdParam && sigParam) {
+        return loadReceiptView(orderIdParam, sigParam);
+      }
+      if (!initData && !linkToken) {
+        userPill.textContent = "Telegram Only";
+        app.innerHTML = `
+          <span class="tag warn">Telegram Mini App</span>
+          <h1>Open inside Telegram</h1>
+          <p class="sub">This checkout connects directly to your Telegram account so personal discounts, real plan details, and membership validity stay accurate.</p>
+          <a class="btn" href="/">Visit Public Storefront</a>
+        `;
+        return;
+      }
+
+      try {
+        const res = await fetch(`${API_BASE}/tg/session`, {
+          method: "POST",
+          mode: "cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            init_data: initData || undefined,
+            token: linkToken || undefined,
+            plan_key: planHint || undefined
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.error || "Session verification failed.");
+
+        userPill.textContent = data.user?.username ? `@${data.user.username}` : `ID ${data.user?.id || ""}`;
+        sessionPlans = Array.isArray(data.plans) ? data.plans : [];
+        const pre = data.preselected_plan ? sessionPlans.find((p) => p.plan_key === data.preselected_plan) : null;
+        if (pre) {
+          renderPlanCheckout(pre, data.checkout_enabled !== false);
+        } else {
+          renderPlanList(data.checkout_enabled !== false);
+        }
+      } catch (err) {
+        userPill.textContent = "Unavailable";
+        app.innerHTML = `
+          <span class="tag bad">Verification Required</span>
+          <h1>Could not verify Telegram session</h1>
+          <p class="sub">${esc(err.message || "Open from your Telegram bot chat.")}</p>
+        `;
+      }
+    }
+
+    boot();
+  </script>
+</body>
+</html>
