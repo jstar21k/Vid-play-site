@@ -138,6 +138,8 @@
     const app = document.getElementById("app");
     let currentOrder = null;
     let pollTimer = null;
+    let modalOpening = false;
+    window.addEventListener("pagehide", stopPolling);
 
     function esc(v) {
       return String(v ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[ch]));
@@ -212,6 +214,8 @@
     }
 
     async function openCashfreeModal(selected, payBtn, errBox, statusBtn) {
+      if (modalOpening) return;
+      modalOpening = true;
       errBox.style.display = "none";
       payBtn.disabled = true;
       const origText = payBtn.textContent;
@@ -266,6 +270,10 @@
           showPaidReceipt(latest, currentOrder.sig);
           return;
         }
+        if (latest && (latest.status === "EXPIRED" || latest.status === "TERMINATED")) {
+          currentOrder = null;
+          stopPolling();
+        }
         if (result && result.error) {
           errBox.textContent = result.error.message || "Payment window closed before completion.";
           errBox.style.display = "block";
@@ -274,6 +282,7 @@
         errBox.textContent = err.message || "Could not open Cashfree checkout.";
         errBox.style.display = "block";
       } finally {
+        modalOpening = false;
         payBtn.disabled = false;
         payBtn.textContent = origText;
       }
@@ -312,7 +321,13 @@
           try {
             const st = await checkStatusOnce(currentOrder.order_id, currentOrder.sig);
             if (st.paid) return showPaidReceipt(st, currentOrder.sig);
-            errBox.textContent = `Current status: ${st.status}. Complete payment in UPI window to confirm.`;
+            if (st.status === "EXPIRED" || st.status === "TERMINATED") {
+              currentOrder = null;
+              stopPolling();
+              errBox.textContent = "Session expired. Tap Pay above for a fresh UPI QR.";
+            } else {
+              errBox.textContent = `Current status: ${st.status}. Complete payment in UPI window to confirm.`;
+            }
             errBox.style.display = "block";
           } catch (e) {
             errBox.textContent = e.message || "Could not verify yet.";
