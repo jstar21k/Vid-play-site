@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>UPI Checkout — VidPlays AI</title>
+  <script src="https://sdk.cashfree.com/js/v3/cashfree.js"></script>
+  <style>
+    :root {
+      --bg: #050711;
+      --surface: rgba(14, 19, 38, 0.86);
+      --border: rgba(148, 163, 255, 0.18);
+      --text: #f4f7ff;
+      --muted: #9aa7c7;
+      --accent: #7c3aed;
+      --cyan: #22d3ee;
+      --good: #10b981;
+      --warn: #f59e0b;
+      --bad: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background:
+        radial-gradient(circle at 20% 10%, rgba(124, 58, 237, 0.24), transparent 45%),
+        radial-gradient(circle at 80% 25%, rgba(34, 211, 238, 0.16), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      line-height: 1.5;
+    }
+    a { color: inherit; text-decoration: none; }
+    .wrap { width: min(560px, calc(100% - 28px)); margin: 0 auto; padding: 28px 0 48px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.08rem; }
+    .logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--cyan), var(--accent), #ec4899);
+      color: #040610;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 0.9rem;
+      box-shadow: 0 0 18px rgba(34, 211, 238, 0.35);
+    }
+    .back { color: var(--muted); font-size: 0.9rem; }
+    .back:hover { color: #fff; }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 26px;
+      backdrop-filter: blur(18px);
+      box-shadow: 0 28px 65px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      transform: perspective(1000px) translateZ(0);
+    }
+    .tag { display: inline-block; padding: 4px 11px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; letter-spacing: 0.04em; background: rgba(34, 211, 238, 0.14); color: #67e8f9; border: 1px solid rgba(34, 211, 238, 0.25); margin-bottom: 12px; }
+    .tag.good { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.3); }
+    .tag.warn { background: rgba(245, 158, 11, 0.16); color: #fcd34d; border-color: rgba(245, 158, 11, 0.3); }
+    .tag.bad { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border-color: rgba(239, 68, 68, 0.3); }
+    h1 { margin: 0 0 6px; font-size: 1.48rem; letter-spacing: -0.02em; }
+    .sub { margin: 0 0 20px; color: var(--muted); font-size: 0.92rem; }
+    .summary { background: rgba(5, 7, 17, 0.6); border: 1px solid var(--border); border-radius: 15px; padding: 16px; display: grid; gap: 10px; margin-bottom: 20px; }
+    .row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 0.93rem; }
+    .row .k { color: var(--muted); }
+    .row .v { font-weight: 700; text-align: right; word-break: break-all; }
+    .amount { font-size: 1.65rem; font-weight: 900; color: #fff; }
+    .btn {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px 18px;
+      border-radius: 13px;
+      border: 0;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: linear-gradient(135deg, var(--accent), #4f46e5 55%, #0891b2);
+      color: #fff;
+      box-shadow: 0 12px 28px rgba(124, 58, 237, 0.38);
+    }
+    .btn[disabled] { opacity: 0.6; cursor: not-allowed; }
+    .btn-secondary { margin-top: 10px; background: rgba(255, 255, 255, 0.05); box-shadow: none; border: 1px solid var(--border); font-weight: 600; }
+    .notice { margin-top: 14px; font-size: 0.82rem; color: var(--muted); text-align: center; }
+    .err { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.3); color: #fecaca; font-size: 0.88rem; display: none; }
+    .plan-list { display: grid; gap: 10px; margin-bottom: 16px; }
+    .plan-opt { display: flex; justify-content: space-between; align-items: center; padding: 13px 15px; border-radius: 13px; border: 1px solid var(--border); background: rgba(255, 255, 255, 0.03); }
+    .plan-opt:hover { border-color: rgba(103, 232, 249, 0.55); }
+    .foot { margin-top: 22px; text-align: center; color: var(--muted); font-size: 0.8rem; }
+    .foot a { text-decoration: underline; margin: 0 6px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <a class="brand" href="/">
+        <span class="logo">VP</span>
+        <span>VidPlays AI</span>
+      </a>
+      <a class="back" href="/#plans">&larr; All Passes</a>
+    </div>
+
+    <div class="panel" id="app">
+      <span class="tag">Secure UPI Checkout</span>
+      <h1>Loading checkout...</h1>
+      <p class="sub">Preparing your selected VidPlays AI pass.</p>
+    </div>
+
+    <div class="foot">
+      Secured by Cashfree Payments &middot; UPI Only<br />
+      <a href="/terms.html">Terms &amp; No-Refund Policy</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/contact.html">Support (@J_ST4R69)</a>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = "https://vip-payment-bot.abhayrawani122-mini-earn.workers.dev";
+    const params = new URLSearchParams(location.search);
+    const planParam = (params.get("plan") || "").trim().toLowerCase();
+    const orderIdParam = (params.get("order_id") || "").trim();
+    const sigParam = (params.get("s") || "").trim();
+    const app = document.getElementById("app");
+
+    function esc(v) {
+      return String(v ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[ch]));
+    }
+
+    async function loadReceiptView(orderId, sig, attempt = 0) {
+      try {
+        const res = await fetch(`${API_BASE}/web/order-status?order_id=${encodeURIComponent(orderId)}&s=${encodeURIComponent(sig)}`, {
+          mode: "cors",
+          cache: "no-store"
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.error || "Unable to verify payment status.");
+
+        if (data.paid) {
+          app.innerHTML = `
+            <span class="tag good">Payment Confirmed</span>
+            <h1>Thank you! Pass payment received</h1>
+            <p class="sub">Save your Order ID and UTR reference below for Telegram channel/class onboarding with @J_ST4R69.</p>
+            <div class="summary">
+              <div class="row"><span class="k">Pass</span><span class="v">${esc(data.title)} (${esc(data.duration_label)})</span></div>
+              <div class="row"><span class="k">Amount Paid</span><span class="v">&#8377;${Number(data.amount)} ${esc(data.currency || "INR")}</span></div>
+              <div class="row"><span class="k">Order ID</span><span class="v">${esc(data.order_id)}</span></div>
+              ${data.utr ? `<div class="row"><span class="k">Bank UTR</span><span class="v">${esc(data.utr)}</span></div>` : ""}
+              <div class="row"><span class="k">Status</span><span class="v" style="color: var(--good)">PAID</span></div>
+            </div>
+            <a class="btn" href="https://t.me/J_ST4R69" target="_blank" rel="noopener noreferrer">Open Telegram Support (@J_ST4R69)</a>
+            <a class="btn btn-secondary" href="/">Back to VidPlays AI Home</a>
+          `;
+          return;
+        }
+
+        const isExpired = data.status === "EXPIRED" || data.status === "TERMINATED";
+        app.innerHTML = `
+          <span class="tag ${isExpired ? "bad" : "warn"}">${isExpired ? "Session Expired" : "Checking Payment Status"}</span>
+          <h1>${isExpired ? "Checkout session expired" : "Awaiting UPI confirmation"}</h1>
+          <p class="sub">${isExpired ? "No payment was confirmed for this session. Start a fresh checkout below." : "If you completed payment in your UPI app, we will update this status automatically within a few seconds."}</p>
+          <div class="summary">
+            <div class="row"><span class="k">Pass</span><span class="v">${esc(data.title)} (${esc(data.duration_label)})</span></div>
+            <div class="row"><span class="k">Amount</span><span class="v">&#8377;${Number(data.amount)} INR</span></div>
+            <div class="row"><span class="k">Order ID</span><span class="v">${esc(data.order_id)}</span></div>
+            <div class="row"><span class="k">Gateway Status</span><span class="v">${esc(data.status)}</span></div>
+          </div>
+          ${isExpired
+            ? `<a class="btn" href="/pay/?plan=${encodeURIComponent(data.plan_key)}">Retry Checkout</a>`
+            : `<button class="btn" id="recheck-btn" type="button">Refresh Payment Status</button>`
+          }
+          <a class="btn btn-secondary" href="https://t.me/J_ST4R69" target="_blank" rel="noopener noreferrer">Contact @J_ST4R69 on Telegram</a>
+        `;
+        if (!isExpired) {
+          document.getElementById("recheck-btn").onclick = () => loadReceiptView(orderId, sig, attempt + 1);
+          if (attempt < 12) setTimeout(() => loadReceiptView(orderId, sig, attempt + 1), 4500);
+        }
+      } catch (err) {
+        app.innerHTML = `
+          <span class="tag bad">Verification Error</span>
+          <h1>Could not check order status</h1>
+          <p class="sub">${esc(err.message || "Unexpected error")}</p>
+          <a class="btn" href="/">Return to VidPlays AI</a>
+        `;
+      }
+    }
+
+    async function launchCashfreeCheckout(planKey, btn, errBox) {
+      errBox.style.display = "none";
+      btn.disabled = true;
+      const origText = btn.textContent;
+      btn.textContent = "Connecting to Cashfree UPI...";
+      try {
+        if (typeof window.Cashfree !== "function") {
+          throw new Error("Payment SDK failed to load. Please disable ad blockers or refresh.");
+        }
+        const res = await fetch(`${API_BASE}/web/create-order`, {
+          method: "POST",
+          mode: "cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ plan_key: planKey })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok || !data.payment_session_id) {
+          throw new Error(data.error || "Could not initialize checkout session.");
+        }
+        const cashfree = window.Cashfree({ mode: "production" });
+        const result = await cashfree.checkout({
+          paymentSessionId: data.payment_session_id,
+          redirectTarget: "_self"
+        });
+        if (result && result.error) {
+          throw new Error(result.error.message || "Payment gateway did not complete.");
+        }
+      } catch (err) {
+        errBox.textContent = err.message || "Checkout could not start. Please try again.";
+        errBox.style.display = "block";
+        btn.disabled = false;
+        btn.textContent = origText;
+      }
+    }
+
+    async function loadPlanCheckout() {
+      try {
+        const res = await fetch(`${API_BASE}/web/plans`, { mode: "cors", cache: "no-store" });
+        const data = await res.json();
+        if (!res.ok || !data.ok || !Array.isArray(data.plans)) {
+          throw new Error(data.error || "Unable to load passes right now.");
+        }
+        const selected = planParam ? data.plans.find((p) => p.plan_key === planParam) : null;
+        if (!selected) {
+          app.innerHTML = `
+            <span class="tag">Select AI Prompt Pass</span>
+            <h1>Choose a pass to unlock</h1>
+            <p class="sub">Pick a VidPlays AI pass below for instant UPI checkout.</p>
+            <div class="plan-list">
+              ${data.plans.map((p) => `
+                <a class="plan-opt" href="/pay/?plan=${encodeURIComponent(p.plan_key)}">
+                  <div>
+                    <strong>${esc(p.title)}</strong><br />
+                    <span style="color: var(--muted); font-size: 0.85rem;">${esc(p.duration_label)}</span>
+                  </div>
+                  <strong>&#8377;${Number(p.amount)}</strong>
+                </a>
+              `).join("")}
+            </div>
+          `;
+          return;
+        }
+
+        const unavailable = data.checkout_enabled === false;
+        app.innerHTML = `
+          <span class="tag">UPI Checkout &middot; No Form Required</span>
+          <h1>${esc(selected.title)}</h1>
+          <p class="sub">${esc(selected.description)}</p>
+          <div class="summary">
+            <div class="row"><span class="k">Validity</span><span class="v">${esc(selected.duration_label)}</span></div>
+            <div class="row"><span class="k">Billing Type</span><span class="v">One-time (No Auto-Debit)</span></div>
+            <div class="row"><span class="k">Payable Amount</span><span class="v amount">&#8377;${Number(selected.amount)} INR</span></div>
+          </div>
+          <button class="btn" id="pay-btn" type="button" ${unavailable ? "disabled" : ""}>
+            ${unavailable ? "Online Checkout Temporarily Unavailable" : `Pay &#8377;${Number(selected.amount)} via UPI`}
+          </button>
+          <a class="btn btn-secondary" href="/#plans">Change Pass</a>
+          <div class="err" id="pay-err"></div>
+          <p class="notice">Accepts GPay, PhonePe, Paytm, BHIM, and UPI QR. All purchases are final &amp; strictly non-refundable.</p>
+        `;
+        if (!unavailable) {
+          const btn = document.getElementById("pay-btn");
+          const errBox = document.getElementById("pay-err");
+          btn.onclick = () => launchCashfreeCheckout(selected.plan_key, btn, errBox);
+        }
+      } catch (err) {
+        app.innerHTML = `
+          <span class="tag bad">Unavailable</span>
+          <h1>Checkout unavailable</h1>
+          <p class="sub">${esc(err.message || "Could not connect to store server.")}</p>
+          <a class="btn" href="/">Back to VidPlays AI</a>
+        `;
+      }
+    }
+
+    if (orderIdParam && sigParam) {
+      loadReceiptView(orderIdParam, sigParam);
+    } else {
+      loadPlanCheckout();
+    }
+  </script>
+</body>
+</html>
