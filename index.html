@@ -1,454 +1,848 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#020713">
-  <title>VidPlays - Fast File Download</title>
-
-  <!-- Adsterra Popunder Ad -->
-  <script src="https://pl29189130.profitablecpmratenetwork.com/71/7d/eb/717deb8dc669c2cdf7234d42d48b608d.js"></script>
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>VidPlays AI — Premium AI Image &amp; Video Prompts, Telegram Live Classes</title>
+  <meta name="description" content="Unlock 7,000+ engineered AI image &amp; AI video prompts, live Telegram prompt engineering classes, and private prompt channels with instant UPI checkout." />
+  <link rel="canonical" href="https://vidplays.in/" />
   <style>
     :root {
-      color-scheme: dark;
-      --bg: #030712;
-      --bg-gradient: radial-gradient(circle at 50% 0%, #0d1b3e 0%, #030712 100%);
-      --card-bg: rgba(13, 22, 44, 0.75);
-      --card-border: rgba(56, 139, 253, 0.25);
-      --primary: #2563eb;
-      --primary-hover: #1d4ed8;
-      --cyan: #06b6d4;
-      --cyan-glow: rgba(6, 182, 212, 0.4);
-      --green: #10b981;
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
+      --bg: #050711;
+      --surface: rgba(13, 18, 36, 0.78);
+      --surface-solid: #0d1224;
+      --border: rgba(148, 163, 255, 0.16);
+      --text: #f4f7ff;
+      --muted: #9aa7c7;
+      --accent: #7c3aed;
+      --cyan: #22d3ee;
+      --pink: #ec4899;
+      --good: #10b981;
       --radius: 20px;
     }
-
-    * {
-      box-sizing: border-box;
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
       margin: 0;
       padding: 0;
-    }
-
-    body {
-      font-family: 'Plus Jakarta Sans', sans-serif;
       background: var(--bg);
-      background-image: var(--bg-gradient);
-      color: var(--text-main);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 1.25rem;
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      line-height: 1.55;
       overflow-x: hidden;
     }
-
-    .container {
+    a { color: inherit; text-decoration: none; }
+    #bg-3d {
+      position: fixed;
+      inset: 0;
       width: 100%;
-      max-width: 460px;
-      display: flex;
-      flex-direction: column;
-      gap: 1.25rem;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
     }
-
-    .header-brand {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.5rem;
-      margin-bottom: 0.25rem;
+    .ambient-glow {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(124, 58, 237, 0.22), transparent 42%),
+        radial-gradient(circle at 82% 22%, rgba(34, 211, 238, 0.17), transparent 38%),
+        radial-gradient(circle at 50% 85%, rgba(236, 72, 153, 0.12), transparent 44%);
     }
+    .content-layer { position: relative; z-index: 1; }
+    .wrap { width: min(1140px, calc(100% - 32px)); margin: 0 auto; }
 
-    .brand-logo {
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      backdrop-filter: blur(18px);
+      background: rgba(5, 7, 17, 0.72);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; }
+    .brand { display: flex; align-items: center; gap: 11px; font-weight: 800; font-size: 1.15rem; letter-spacing: -0.02em; }
+    .logo-3d {
       width: 36px;
       height: 36px;
-      background: linear-gradient(135deg, #06b6d4, #2563eb);
-      border-radius: 10px;
-      display: flex;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--cyan), var(--accent), var(--pink));
+      display: grid;
+      place-items: center;
+      color: #040610;
+      font-weight: 900;
+      font-size: 0.95rem;
+      box-shadow: 0 0 24px rgba(34, 211, 238, 0.42), inset 0 1px 1px rgba(255,255,255,0.6);
+      transform: perspective(200px) rotateY(-8deg) rotateX(6deg);
+    }
+    .nav-links { display: flex; flex-wrap: wrap; gap: 18px; color: var(--muted); font-size: 0.92rem; font-weight: 500; }
+    .nav-links a:hover { color: #fff; }
+    .nav-cta {
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.16), rgba(124, 58, 237, 0.25));
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      color: #e0f2fe;
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    /* Hero 3D Split */
+    .hero {
+      display: grid;
+      grid-template-columns: 1.15fr 0.95fr;
+      align-items: center;
+      gap: 36px;
+      padding: 64px 0 52px;
+    }
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; padding: 42px 0 36px; text-align: center; }
+      .cta-row, .hero-metrics { justify-content: center; }
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      background: rgba(34, 211, 238, 0.08);
+      color: #a5f3fc;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      margin-bottom: 18px;
+    }
+    .pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 12px var(--cyan); animation: pulse 1.8s infinite; }
+    @keyframes pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.4); opacity: 0.55; } }
+    h1 {
+      margin: 0 0 16px;
+      font-size: clamp(2.1rem, 4.4vw, 3.45rem);
+      line-height: 1.09;
+      letter-spacing: -0.03em;
+    }
+    .grad-text {
+      background: linear-gradient(120deg, #ffffff 10%, #67e8f9 52%, #c084fc 90%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .sub { margin: 0 0 26px; color: var(--muted); font-size: 1.04rem; max-width: 580px; }
+    @media (max-width: 900px) { .sub { margin-left: auto; margin-right: auto; } }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 28px; }
+    .btn {
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 0 16px var(--cyan-glow);
+      gap: 8px;
+      padding: 13px 22px;
+      border-radius: 13px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
     }
-
-    .brand-logo svg {
-      width: 20px;
-      height: 20px;
-      fill: #fff;
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #4f46e5 55%, #0891b2);
+      color: #fff;
+      box-shadow: 0 12px 32px rgba(124, 58, 237, 0.42);
     }
-
-    .brand-name {
-      font-family: 'Outfit', sans-serif;
-      font-size: 1.5rem;
-      font-weight: 800;
-      letter-spacing: -0.5px;
-      background: linear-gradient(135deg, #fff, #93c5fd);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.04);
+      border-color: var(--border);
+      color: var(--text);
+      backdrop-filter: blur(10px);
     }
+    .hero-metrics { display: flex; flex-wrap: wrap; gap: 22px; color: var(--muted); font-size: 0.86rem; }
+    .hero-metrics strong { display: block; font-size: 1.25rem; color: #fff; font-weight: 800; }
 
-    .glass-card {
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border-radius: var(--radius);
-      padding: 1.5rem;
-      box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.05);
+    /* 3D Isometric Interactive Deck */
+    .stage-3d {
+      perspective: 1200px;
+      min-height: 360px;
+      display: grid;
+      place-items: center;
+      position: relative;
+    }
+    .holo-stack {
+      position: relative;
+      width: min(100%, 400px);
+      height: 340px;
+      transform-style: preserve-3d;
+      transform: rotateX(10deg) rotateY(-14deg);
+      transition: transform 0.25s ease-out;
+    }
+    .holo-card {
+      position: absolute;
+      inset: 0;
+      border-radius: 22px;
+      padding: 22px;
+      background: linear-gradient(155deg, rgba(22, 30, 62, 0.92), rgba(10, 14, 28, 0.94));
+      border: 1px solid rgba(103, 232, 249, 0.28);
+      box-shadow: 0 28px 65px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(14px);
       display: flex;
       flex-direction: column;
-      gap: 1.25rem;
+      justify-content: space-between;
+    }
+    .holo-back-2 {
+      transform: translateZ(-55px) translateX(26px) translateY(22px) scale(0.94);
+      opacity: 0.52;
+      border-color: rgba(236, 72, 153, 0.3);
+    }
+    .holo-back-1 {
+      transform: translateZ(-26px) translateX(13px) translateY(11px) scale(0.97);
+      opacity: 0.78;
+      border-color: rgba(124, 58, 237, 0.42);
+    }
+    .holo-front {
+      transform: translateZ(16px);
+      animation: float3d 5.5s ease-in-out infinite;
+    }
+    @keyframes float3d {
+      0%, 100% { transform: translateZ(16px) translateY(0px); }
+      50% { transform: translateZ(26px) translateY(-8px); }
+    }
+    .holo-head { display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; color: #67e8f9; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
+    .holo-tag { padding: 4px 9px; border-radius: 999px; background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.3); }
+    .prompt-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.81rem;
+      line-height: 1.5;
+      color: #dbeafe;
+      background: rgba(4, 7, 18, 0.75);
+      border: 1px solid rgba(148, 163, 255, 0.16);
+      border-radius: 14px;
+      padding: 13px;
+      margin: 12px 0;
+    }
+    .prompt-code span { color: #f472b6; }
+    .holo-foot { display: flex; justify-content: space-between; align-items: center; font-size: 0.82rem; color: var(--muted); }
+    .holo-chips { display: flex; gap: 6px; }
+    .chip { padding: 4px 8px; border-radius: 8px; background: rgba(255, 255, 255, 0.06); font-size: 0.74rem; color: #e2e8f0; }
+
+    /* Sections */
+    .sec { padding: 34px 0 54px; }
+    .sec-head { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
+    .sec-head h2 { margin: 0 0 4px; font-size: clamp(1.5rem, 3vw, 2.15rem); letter-spacing: -0.025em; }
+    .sec-head p { margin: 0; color: var(--muted); font-size: 0.96rem; }
+
+    /* 3D Tilt Cards */
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .card-3d {
       position: relative;
+      background: linear-gradient(165deg, rgba(20, 27, 52, 0.86), rgba(9, 13, 27, 0.9));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.42);
+      transform-style: preserve-3d;
+      transition: transform 0.18s ease-out, border-color 0.2s ease, box-shadow 0.2s ease;
       overflow: hidden;
     }
-
-    .glass-card::before {
-      content: '';
+    .card-3d::before {
+      content: "";
       position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 2px;
-      background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+      inset: 0;
+      background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), rgba(34, 211, 238, 0.13), transparent 55%);
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      pointer-events: none;
     }
-
-    .file-meta-block {
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-      padding-bottom: 1rem;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    .card-3d:hover::before { opacity: 1; }
+    .card-3d:hover { border-color: rgba(103, 232, 249, 0.42); box-shadow: 0 24px 55px rgba(34, 211, 238, 0.12), 0 16px 36px rgba(0, 0, 0, 0.6); }
+    .icon-3d {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      display: grid;
+      place-items: center;
+      font-size: 1.25rem;
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.18), rgba(124, 58, 237, 0.25));
+      border: 1px solid rgba(103, 232, 249, 0.25);
+      margin-bottom: 14px;
+      transform: translateZ(16px);
     }
+    .card-3d h3 { margin: 0 0 6px; font-size: 1.03rem; transform: translateZ(10px); }
+    .card-3d p { margin: 0; color: var(--muted); font-size: 0.89rem; transform: translateZ(6px); }
 
-    .meta-badge-row {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      flex-wrap: wrap;
+    /* Interactive Prompt Vault Preview */
+    .vault-shell {
+      background: linear-gradient(160deg, rgba(16, 22, 46, 0.92), rgba(8, 11, 24, 0.95));
+      border: 1px solid rgba(124, 58, 237, 0.32);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 26px 65px rgba(0, 0, 0, 0.55);
     }
-
-    .badge {
-      font-size: 0.72rem;
+    .tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+    .tab-btn {
+      padding: 9px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--muted);
       font-weight: 700;
-      padding: 0.2rem 0.55rem;
-      border-radius: 6px;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
+      font-size: 0.86rem;
+      cursor: pointer;
     }
-
-    .badge-quality {
-      background: rgba(6, 182, 212, 0.18);
-      color: #38bdf8;
-      border: 1px solid rgba(6, 182, 212, 0.35);
-    }
-
-    .badge-speed {
-      background: rgba(16, 185, 129, 0.18);
-      color: #34d399;
-      border: 1px solid rgba(16, 185, 129, 0.35);
-    }
-
-    .file-title {
-      font-family: 'Outfit', sans-serif;
-      font-size: 1.15rem;
-      font-weight: 700;
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--accent), #0891b2);
+      border-color: transparent;
       color: #fff;
-      line-height: 1.35;
+      box-shadow: 0 8px 20px rgba(124, 58, 237, 0.35);
     }
-
-    .file-sub {
-      font-size: 0.82rem;
-      color: var(--text-muted);
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-
-    .action-steps {
+    .vault-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+    .sample-box {
+      background: rgba(4, 6, 15, 0.8);
+      border: 1px solid rgba(148, 163, 255, 0.16);
+      border-radius: 16px;
+      padding: 18px;
       display: flex;
       flex-direction: column;
-      gap: 0.85rem;
+      justify-content: space-between;
+      gap: 12px;
     }
-
-    .btn {
-      width: 100%;
-      padding: 0.95rem 1.25rem;
-      border-radius: 12px;
-      font-family: 'Outfit', sans-serif;
-      font-size: 1rem;
+    .sample-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.82rem; color: #67e8f9; font-weight: 700; }
+    .sample-text { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.82rem; color: #e2e8f0; margin: 0; white-space: pre-wrap; }
+    .copy-btn {
+      align-self: flex-start;
+      padding: 7px 13px;
+      border-radius: 9px;
+      border: 1px solid rgba(34, 211, 238, 0.32);
+      background: rgba(34, 211, 238, 0.1);
+      color: #a5f3fc;
+      font-size: 0.8rem;
       font-weight: 700;
       cursor: pointer;
-      display: flex;
+    }
+
+    /* Plans Grid */
+    .plans-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+    .plan-card { display: flex; flex-direction: column; justify-content: space-between; }
+    .plan-card.featured {
+      border-color: rgba(124, 58, 237, 0.65);
+      box-shadow: 0 24px 65px rgba(124, 58, 237, 0.25);
+    }
+    .badge {
+      display: inline-block;
+      align-self: flex-start;
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(34, 211, 238, 0.15);
+      color: #67e8f9;
+      border: 1px solid rgba(34, 211, 238, 0.26);
+      margin-bottom: 12px;
+    }
+    .plan-title { margin: 0 0 4px; font-size: 1.2rem; font-weight: 800; }
+    .plan-term { color: var(--muted); font-size: 0.88rem; margin-bottom: 14px; }
+    .price-row { display: flex; align-items: baseline; gap: 8px; margin-bottom: 12px; }
+    .price { font-size: 2.15rem; font-weight: 900; letter-spacing: -0.03em; }
+    .curr { color: var(--muted); font-size: 0.84rem; }
+    .plan-desc { color: #cbd5e1; font-size: 0.9rem; margin: 0 0 16px; min-height: 44px; }
+    .list { list-style: none; margin: 0 0 20px; padding: 0; display: grid; gap: 8px; font-size: 0.87rem; color: var(--muted); }
+    .list li::before { content: "✦ "; color: var(--cyan); font-weight: 700; }
+    .status-note { font-size: 0.84rem; color: var(--muted); }
+
+    /* Live Class Schedule Banner */
+    .live-banner {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 24px;
       align-items: center;
-      justify-content: center;
-      gap: 0.6rem;
-      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-      text-decoration: none;
-      border: none;
-      outline: none;
+      background: linear-gradient(135deg, rgba(124, 58, 237, 0.18), rgba(8, 145, 178, 0.16));
+      border: 1px solid rgba(103, 232, 249, 0.28);
+      border-radius: 24px;
+      padding: 28px;
+      backdrop-filter: blur(14px);
     }
+    @media (max-width: 820px) { .live-banner { grid-template-columns: 1fr; } }
+    .class-items { display: grid; gap: 10px; }
+    .class-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(5, 7, 17, 0.65);
+      border: 1px solid var(--border);
+      font-size: 0.88rem;
+    }
+    .class-row span { color: var(--cyan); font-weight: 700; font-size: 0.8rem; }
 
-    .btn-verify {
-      background: linear-gradient(135deg, #1e293b, #0f172a);
-      color: #f8fafc;
-      border: 1px solid rgba(148, 163, 184, 0.25);
-    }
-
-    .btn-verify:hover:not(:disabled) {
-      background: linear-gradient(135deg, #334155, #1e293b);
-      border-color: rgba(148, 163, 184, 0.4);
-      transform: translateY(-1px);
-    }
-
-    .btn-verify.verified {
-      background: rgba(16, 185, 129, 0.15);
-      border-color: rgba(16, 185, 129, 0.4);
-      color: #34d399;
-      cursor: default;
-    }
-
-    .btn-download {
-      background: linear-gradient(135deg, #2563eb, #06b6d4);
-      color: #fff;
-      box-shadow: 0 4px 20px -2px var(--cyan-glow);
-    }
-
-    .btn-download:hover:not(:disabled) {
-      filter: brightness(1.1);
-      transform: translateY(-2px);
-      box-shadow: 0 6px 24px 0 var(--cyan-glow);
-    }
-
-    .btn-download:disabled {
-      background: rgba(255, 255, 255, 0.05);
-      color: rgba(255, 255, 255, 0.25);
-      box-shadow: none;
-      cursor: not-allowed;
-      border: 1px solid rgba(255, 255, 255, 0.05);
-    }
-
-    .btn-mirror {
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      color: #94a3b8;
-      font-size: 0.85rem;
-      padding: 0.75rem 1rem;
-    }
-
-    .btn-mirror:hover {
-      background: rgba(255, 255, 255, 0.08);
-      color: #fff;
-    }
-
-    .status-hint {
-      text-align: center;
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      line-height: 1.4;
-    }
-
-    .spinner {
-      width: 18px;
-      height: 18px;
-      border: 2px solid rgba(255, 255, 255, 0.25);
-      border-top-color: #fff;
-      border-radius: 50%;
-      animation: spin 0.7s linear infinite;
-    }
-
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-
-    .unsupported-view {
-      display: none;
-      text-align: center;
-      padding: 2rem 1rem;
-    }
-
-    .unsupported-view h3 {
-      font-size: 1.15rem;
-      color: #f87171;
-      margin-bottom: 0.5rem;
-    }
+    /* FAQ & Footer */
+    .faq { display: grid; gap: 12px; }
+    details { background: var(--surface); border: 1px solid var(--border); border-radius: 15px; padding: 15px 18px; backdrop-filter: blur(10px); }
+    summary { cursor: pointer; font-weight: 700; font-size: 0.96rem; }
+    details p { margin: 10px 0 0; color: var(--muted); font-size: 0.9rem; }
+    footer { border-top: 1px solid var(--border); padding: 30px 0 46px; color: var(--muted); font-size: 0.86rem; background: rgba(5, 7, 17, 0.85); }
+    .foot-grid { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 18px; align-items: center; }
+    .foot-links { display: flex; flex-wrap: wrap; gap: 18px; }
+    .foot-links a:hover { color: #fff; }
   </style>
 </head>
 <body>
+  <canvas id="bg-3d" aria-hidden="true"></canvas>
+  <div class="ambient-glow" aria-hidden="true"></div>
 
-  <div class="container">
-    <div class="header-brand">
-      <div class="brand-logo">
-        <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zm0 9l2.5-1.25L22 13.5 12 18.5 2 13.5l7.5-3.75L12 11zm0 7.5l2.5-1.25L22 21 12 26 2 21l7.5-3.75L12 18.5z"/></svg>
-      </div>
-      <div class="brand-name">VidPlays</div>
-    </div>
-
-    <div class="glass-card" id="main-card">
-      <div class="file-meta-block">
-        <div class="meta-badge-row">
-          <span class="badge badge-quality" id="meta-quality">1080p FHD</span>
-          <span class="badge badge-speed">⚡ 10Gbps Server</span>
-        </div>
-        <div class="file-title" id="meta-title">Loading File Details...</div>
-        <div class="file-sub" id="meta-sub">Direct high-speed mirror stream</div>
-      </div>
-
-      <div class="action-steps" id="action-container">
-        <!-- Step 1: Verify Button -->
-        <button class="btn btn-verify" id="btn-verify">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
-          <span id="verify-text">1. Click to Verify Access</span>
-        </button>
-
-        <!-- Step 2: Download Button -->
-        <button class="btn btn-download" id="btn-download" disabled>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z"/></svg>
-          <span id="download-text">2. Download High-Speed File</span>
-        </button>
-
-        <!-- Step 3: Fallback Mirror (Hidden by default) -->
-        <a class="btn btn-mirror" id="btn-mirror" style="display: none;" target="_blank" rel="noopener noreferrer">
-          🔵 Backup Server (Cloudflare R2)
+  <div class="content-layer">
+    <header>
+      <div class="wrap nav">
+        <a class="brand" href="/">
+          <span class="logo-3d">VP</span>
+          <span>VidPlays AI</span>
         </a>
+        <nav class="nav-links">
+          <a href="#prompts">Prompt Lab</a>
+          <a href="#plans">Passes</a>
+          <a href="#live-classes">TG Live Classes</a>
+          <a href="/contact.html">Support</a>
+        </nav>
+        <a class="nav-cta" href="#plans">Get Access</a>
       </div>
+    </header>
 
-      <div class="status-hint" id="status-hint">
-        Click 'Verify Access' to unlock high-speed 10Gbps direct download.
+    <main class="wrap">
+      <section class="hero">
+        <div>
+          <div class="pill"><span class="pulse-dot"></span> AI Image &amp; Video Prompts &middot; Live Telegram Classes</div>
+          <h1><span class="grad-text">Next-Gen AI Prompts &amp; Live Prompt Engineering Classes</span></h1>
+          <p class="sub">
+            Production-tested Midjourney, Flux, Sora &amp; Kling prompt systems, camera-motion video formulas, and weekly live Telegram workshops inside private prompt channels.
+          </p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="#plans">Explore Prompt Passes</a>
+            <a class="btn btn-ghost" href="#prompts">Preview Prompts in 3D</a>
+          </div>
+          <div class="hero-metrics">
+            <div><strong>7,000+</strong>Curated Prompts</div>
+            <div><strong>AI Video</strong>Camera &amp; Motion Rigs</div>
+            <div><strong>Live TG</strong>Weekly Prompt Classes</div>
+          </div>
+        </div>
+
+        <div class="stage-3d" id="hero-stage">
+          <div class="holo-stack" id="holo-stack">
+            <div class="holo-card holo-back-2">
+              <div class="holo-head"><span>Live TG Class</span><span>Sunday 8 PM IST</span></div>
+              <div class="prompt-code">Module: Consistent AI Characters &amp; Seed Locking + 60fps Video Transitions</div>
+            </div>
+            <div class="holo-card holo-back-1">
+              <div class="holo-head"><span>AI Image Blueprint</span><span>Flux / MJ v6</span></div>
+              <div class="prompt-code">85mm f/1.4 anamorphic neon cyber portrait, volumetric rain rim-light --ar 4:5</div>
+            </div>
+            <div class="holo-card holo-front">
+              <div class="holo-head">
+                <span>AI Video Prompt Blueprint</span>
+                <span class="holo-tag">Kling / Runway / Veo</span>
+              </div>
+              <pre class="prompt-code" style="white-space: pre-wrap;"><span>[Camera]</span> Smooth 3D orbital dolly-in, 24fps film motion
+<span>[Scene]</span> Cyberpunk rain studio, holographic reflections on obsidian glass
+<span>[Control]</span> Lock subject posture, high temporal consistency, zero morph</pre>
+              <div class="holo-foot">
+                <div class="holo-chips">
+                  <span class="chip">Zero Morph</span>
+                  <span class="chip">4K Lighting</span>
+                  <span class="chip">TG Channel Drop</span>
+                </div>
+                <span>Verified Blueprint</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="sec">
+        <div class="grid-4">
+          <article class="card-3d" data-tilt-3d>
+            <div class="icon-3d">🎬</div>
+            <h3>AI Video Prompt Systems</h3>
+            <p>Precision camera pans, physics control, and multi-shot prompts built for Kling, Runway, Sora, and Veo.</p>
+          </article>
+          <article class="card-3d" data-tilt-3d>
+            <div class="icon-3d">🎨</div>
+            <h3>Photorealistic Image Prompts</h3>
+            <p>Copy-ready lighting, lens, color-grading, and stylized portrait recipes tested for crisp results.</p>
+          </article>
+          <article class="card-3d" data-tilt-3d>
+            <div class="icon-3d">📡</div>
+            <h3>Telegram Live Classes</h3>
+            <p>Interactive breakdowns on writing high-converting AI prompts, workflow automation, and Q&amp;A sessions.</p>
+          </article>
+          <article class="card-3d" data-tilt-3d>
+            <div class="icon-3d">⚡</div>
+            <h3>Instant UPI Checkout</h3>
+            <p>One-time pass activation via Cashfree UPI with instant Order ID and bank UTR confirmation.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="sec" id="prompts">
+        <div class="sec-head">
+          <div>
+            <h2>Interactive Prompt Vault Preview</h2>
+            <p>Inspect real prompt structures included inside our private Telegram channels.</p>
+          </div>
+        </div>
+        <div class="vault-shell">
+          <div class="tabs" role="tablist">
+            <button class="tab-btn active" type="button" data-tab="video">AI Video Prompts</button>
+            <button class="tab-btn" type="button" data-tab="image">AI Image Prompts</button>
+            <button class="tab-btn" type="button" data-tab="workflow">TG Live Class Notes</button>
+          </div>
+          <div class="vault-grid" id="vault-grid"></div>
+        </div>
+      </section>
+
+      <section class="sec" id="plans">
+        <div class="sec-head">
+          <div>
+            <h2>Membership Passes</h2>
+            <p>One-time fixed-term passes for AI prompt channels &amp; Telegram live classes.</p>
+          </div>
+          <span class="status-note" id="catalog-status">Syncing passes...</span>
+        </div>
+        <div class="plans-grid" id="plans-grid"></div>
+      </section>
+
+      <section class="sec" id="live-classes">
+        <div class="live-banner">
+          <div>
+            <div class="pill" style="margin-bottom: 12px;">Telegram Live Classes &amp; Prompt Channels</div>
+            <h2 style="margin: 0 0 10px; font-size: clamp(1.4rem, 2.8vw, 2rem);">Learn Live &amp; Get Daily Prompt Drops</h2>
+            <p style="margin: 0 0 18px; color: var(--muted); font-size: 0.95rem;">
+              Every active pass unlocks curated Telegram prompt channels featuring categorized AI image &amp; video prompts plus live breakdown classes. Direct member support is handled on Telegram by <strong>@J_ST4R69</strong>.
+            </p>
+            <a class="btn btn-ghost" href="https://t.me/J_ST4R69" target="_blank" rel="noopener noreferrer">Ask @J_ST4R69 on Telegram</a>
+          </div>
+          <div class="class-items">
+            <div class="class-row"><strong>AI Video Camera Rigs</strong><span>Kling / Veo / Sora</span></div>
+            <div class="class-row"><strong>Studio Portrait Lighting Prompts</strong><span>Flux / Midjourney</span></div>
+            <div class="class-row"><strong>Consistent Reels Character Pipelines</strong><span>Live Class Demo</span></div>
+            <div class="class-row"><strong>Daily Prompt Channel Updates</strong><span>Private TG Feed</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="sec" id="faq">
+        <div class="sec-head">
+          <div>
+            <h2>Frequently Asked Questions</h2>
+          </div>
+        </div>
+        <div class="faq">
+          <details>
+            <summary>What is included in VidPlays AI Prompt passes?</summary>
+            <p>Structured AI image and AI video prompt packs, camera/lighting templates, access to private Telegram prompt channels, and live class sessions based on your chosen pass duration.</p>
+          </details>
+          <details>
+            <summary>Is this a recurring subscription with auto-debit?</summary>
+            <p>No. Every pass is a one-time payment via UPI with fixed 5-day, 30-day, or 90-day validity and zero automatic charges.</p>
+          </details>
+          <details>
+            <summary>What is the refund or plan-change policy?</summary>
+            <p>All purchases are 100% final and strictly non-refundable. Once paid, passes cannot be refunded, cancelled, or switched. Please verify your chosen pass before paying.</p>
+          </details>
+          <details>
+            <summary>How do I contact support or pay with Telegram Stars / Gift Card?</summary>
+            <p>Message <a href="https://t.me/J_ST4R69" target="_blank" rel="noopener noreferrer" style="text-decoration: underline;">@J_ST4R69</a> directly on Telegram with your Order ID and UTR reference.</p>
+          </details>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap foot-grid">
+        <div>
+          <strong>VidPlays AI</strong> &middot; AI Prompts, Video Prompts &amp; Telegram Live Classes<br />
+          <span>Official Telegram Support: <a href="https://t.me/J_ST4R69" target="_blank" rel="noopener noreferrer">@J_ST4R69</a></span>
+        </div>
+        <div class="foot-links">
+          <a href="/terms.html">Terms &amp; No-Refund Policy</a>
+          <a href="/privacy.html">Privacy</a>
+          <a href="/contact.html">Support (@J_ST4R69)</a>
+        </div>
       </div>
-    </div>
-
-    <div class="glass-card unsupported-view" id="unsupported-view">
-      <h3>⚠️ Link Expired or Invalid</h3>
-      <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">
-        Please request the download link again from the Movie Box Telegram Bot.
-      </p>
-      <a href="https://t.me/movie_boox_bot" class="btn btn-download" style="font-size: 0.9rem; padding: 0.75rem;">
-        Open Movie Box Bot
-      </a>
-    </div>
+    </footer>
   </div>
 
   <script>
-    const API_BASE = "https://movie-mini-app-web.pages.dev/api/get-download";
-    const params = new URLSearchParams(window.location.search);
-    const targetId = params.get("id");
-    const oldToken = params.get("token");
-
-    const metaTitle = document.getElementById("meta-title");
-    const metaQuality = document.getElementById("meta-quality");
-    const metaSub = document.getElementById("meta-sub");
-    const btnVerify = document.getElementById("btn-verify");
-    const verifyText = document.getElementById("verify-text");
-    const btnDownload = document.getElementById("btn-download");
-    const downloadText = document.getElementById("download-text");
-    const btnMirror = document.getElementById("btn-mirror");
-    const statusHint = document.getElementById("status-hint");
-    const mainCard = document.getElementById("main-card");
-    const unsupportedView = document.getElementById("unsupported-view");
-
-    let resolvedData = null;
-
-    if (!targetId && !oldToken) {
-      mainCard.style.display = "none";
-      unsupportedView.style.display = "block";
+    if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+      navigator.serviceWorker.getRegistrations().then((regs) => regs.forEach((r) => r.unregister())).catch(() => {});
     }
 
-    // Step 1: Pre-fetch link details in background
-    async function init() {
-      if (!targetId && oldToken) {
-        // Backwards compatibility for legacy token links
-        metaTitle.textContent = "Your Requested File";
-        metaQuality.textContent = "DIRECT";
-        return;
-      }
+    // 1. Live 3D Particle Mesh & Rotating Geometric Wireframe on Canvas
+    (function init3DBackground() {
+      const canvas = document.getElementById("bg-3d");
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let w = 0, h = 0, mx = 0, my = 0;
 
-      try {
-        const res = await fetch(`${API_BASE}?id=${encodeURIComponent(targetId)}`);
-        const data = await res.json();
-        if (data.ok) {
-          resolvedData = data;
-          metaTitle.textContent = `${data.title} ${data.year ? `(${data.year})` : ""}`;
-          metaQuality.textContent = (data.quality || "1080p").toUpperCase();
-          if (data.file_size) {
-            metaSub.textContent = `Size: ${data.file_size} • Direct 10Gbps Stream`;
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+        w = window.innerWidth;
+        h = window.innerHeight;
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      resize();
+      window.addEventListener("resize", resize);
+      window.addEventListener("pointermove", (e) => {
+        mx = (e.clientX / Math.max(1, w) - 0.5) * 0.6;
+        my = (e.clientY / Math.max(1, h) - 0.5) * 0.6;
+      }, { passive: true });
+
+      const count = 68;
+      const pts = Array.from({ length: count }, (_, i) => ({
+        x: (Math.random() - 0.5) * 1400,
+        y: (Math.random() - 0.5) * 900,
+        z: Math.random() * 900 + 120,
+        r: (i % 3) + 1.1,
+        c: i % 2 === 0 ? "103, 232, 249" : "167, 139, 250"
+      }));
+
+      // 3D Octahedron vertices around hero side
+      const verts = [
+        [0, 1.35, 0], [0, -1.35, 0],
+        [1.15, 0, 0], [-1.15, 0, 0],
+        [0, 0, 1.15], [0, 0, -1.15]
+      ];
+      const edges = [
+        [0,2],[0,3],[0,4],[0,5],
+        [1,2],[1,3],[1,4],[1,5],
+        [2,4],[4,3],[3,5],[5,2]
+      ];
+
+      let angle = 0;
+      function frame() {
+        ctx.clearRect(0, 0, w, h);
+        const cx = w * 0.5, cy = h * 0.45, fov = 560;
+        if (!reduced) angle += 0.0055;
+
+        const proj = [];
+        for (const p of pts) {
+          if (!reduced) {
+            p.z -= 1.25;
+            if (p.z < 90) { p.z = 1000; p.x = (Math.random() - 0.5) * 1400; p.y = (Math.random() - 0.5) * 900; }
           }
-          if (data.fallback_url) {
-            btnMirror.href = data.fallback_url;
-            btnMirror.style.display = "flex";
+          const scale = fov / p.z;
+          const sx = cx + (p.x - mx * 180) * scale;
+          const sy = cy + (p.y - my * 140) * scale;
+          const alpha = Math.max(0.08, Math.min(0.85, (1 - p.z / 1050) * 0.9));
+          ctx.fillStyle = `rgba(${p.c}, ${alpha})`;
+          ctx.beginPath();
+          ctx.arc(sx, sy, Math.max(0.8, p.r * scale), 0, Math.PI * 2);
+          ctx.fill();
+          proj.push({ sx, sy, alpha });
+        }
+
+        // Subtle neural links
+        ctx.lineWidth = 0.7;
+        for (let i = 0; i < proj.length; i++) {
+          for (let j = i + 1; j < proj.length; j++) {
+            const dx = proj[i].sx - proj[j].sx;
+            const dy = proj[i].sy - proj[j].sy;
+            const distSq = dx * dx + dy * dy;
+            if (distSq < 15500) {
+              const lineAlpha = (1 - distSq / 15500) * 0.14;
+              ctx.strokeStyle = `rgba(124, 58, 237, ${lineAlpha})`;
+              ctx.beginPath();
+              ctx.moveTo(proj[i].sx, proj[i].sy);
+              ctx.lineTo(proj[j].sx, proj[j].sy);
+              ctx.stroke();
+            }
           }
         }
-      } catch (err) {
-        console.warn("Pre-fetch error:", err);
+
+        // Rotating 3D crystal wireframe
+        const ox = w > 900 ? w * 0.76 : w * 0.5;
+        const oy = w > 900 ? h * 0.44 : h * 0.25;
+        const size = Math.min(w, h) * 0.18;
+        const cosY = Math.cos(angle + mx), sinY = Math.sin(angle + mx);
+        const cosX = Math.cos(angle * 0.6 + my), sinX = Math.sin(angle * 0.6 + my);
+        const tVerts = verts.map(([x, y, z]) => {
+          const rx = x * cosY - z * sinY;
+          const rz = x * sinY + z * cosY;
+          const ry = y * cosX - rz * sinX;
+          const rz2 = y * sinX + rz * cosX;
+          const s = 4 / (4 + rz2);
+          return [ox + rx * size * s, oy + ry * size * s];
+        });
+        ctx.strokeStyle = "rgba(34, 211, 238, 0.22)";
+        ctx.lineWidth = 1.1;
+        for (const [a, b] of edges) {
+          ctx.beginPath();
+          ctx.moveTo(tVerts[a][0], tVerts[a][1]);
+          ctx.lineTo(tVerts[b][0], tVerts[b][1]);
+          ctx.stroke();
+        }
+
+        if (!reduced) requestAnimationFrame(frame);
       }
+      frame();
+    })();
+
+    // 2. Hero 3D Deck Interactive Mouse Tilt
+    const heroStage = document.getElementById("hero-stage");
+    const holoStack = document.getElementById("holo-stack");
+    if (heroStage && holoStack) {
+      heroStage.addEventListener("pointermove", (e) => {
+        const r = heroStage.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - 0.5;
+        const y = (e.clientY - r.top) / r.height - 0.5;
+        holoStack.style.transform = `rotateX(${(10 - y * 16).toFixed(2)}deg) rotateY(${(-14 + x * 22).toFixed(2)}deg)`;
+      });
+      heroStage.addEventListener("pointerleave", () => {
+        holoStack.style.transform = "rotateX(10deg) rotateY(-14deg)";
+      });
     }
 
-    init();
+    // 3. Card 3D Tilt Binding
+    function bindTilt3D(root = document) {
+      root.querySelectorAll("[data-tilt-3d]").forEach((el) => {
+        if (el.dataset.tiltBound) return;
+        el.dataset.tiltBound = "1";
+        el.addEventListener("pointermove", (e) => {
+          const rect = el.getBoundingClientRect();
+          const px = (e.clientX - rect.left) / rect.width;
+          const py = (e.clientY - rect.top) / rect.height;
+          el.style.setProperty("--mx", `${(px * 100).toFixed(1)}%`);
+          el.style.setProperty("--my", `${(py * 100).toFixed(1)}%`);
+          const rx = (0.5 - py) * 9;
+          const ry = (px - 0.5) * 11;
+          el.style.transform = `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-3px)`;
+        });
+        el.addEventListener("pointerleave", () => {
+          el.style.transform = "";
+        });
+      });
+    }
+    bindTilt3D();
 
-    // Verify Click Handler
-    btnVerify.addEventListener("click", () => {
-      btnVerify.classList.add("verified");
-      btnVerify.disabled = true;
-      verifyText.textContent = "✓ Access Verified";
-      btnDownload.disabled = false;
-      statusHint.textContent = "Ready! Tap 'Download High-Speed File' to start.";
+    // 4. Interactive Sample Prompt Vault Tabs
+    const SAMPLES = {
+      video: [
+        { tag: "Kling / Veo 3 · Cinematic Dolly", prompt: "Smooth 3D tracking shot gliding past rain-slicked neon glass storefront, subtle volumetric fog rolling at ankle height, crisp 24fps motion physics, zero morphing." },
+        { tag: "Sora / Runway Gen-3 · Product Reveal", prompt: "Macro 100mm orbital sweep around floating chrome AI crystal suspended in dark obsidian studio, cyan rim reflections catching dust motes, ultra-clean temporal stability." }
+      ],
+      image: [
+        { tag: "Flux / Midjourney · Studio Portrait", prompt: "Editorial low-key portrait framed on 85mm f/1.4, split cyan-magenta key light, crisp skin micro-texture, glossy rim highlight, zero artificial oversaturation --ar 4:5." },
+        { tag: "Midjourney v6 · Isometric 3D UI", prompt: "Translucent frosted glass 3D hologram interface floating over matte slate desk, glowing neon gradient edges, Unreal Engine 5 studio render, clean depth of field." }
+      ],
+      workflow: [
+        { tag: "TG Live Class · Sunday Session", prompt: "Live walkthrough: Building multi-scene AI video prompts with locked character seeds, negative-prompt guardrails, and upscale/interpolation settings." },
+        { tag: "Private TG Channel · Daily Drops", prompt: "Daily tested image + video prompt blueprints tagged by tool (Flux, MJ, Kling, Runway), aspect ratio, lighting keywords, and camera movement tags." }
+      ]
+    };
+
+    function esc(v) {
+      return String(v ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[ch]));
+    }
+
+    function renderVault(tabKey) {
+      const grid = document.getElementById("vault-grid");
+      const items = SAMPLES[tabKey] || SAMPLES.video;
+      grid.innerHTML = items.map((item, idx) => `
+        <div class="sample-box">
+          <div class="sample-head"><span>${esc(item.tag)}</span><span>Preview #${idx + 1}</span></div>
+          <p class="sample-text">${esc(item.prompt)}</p>
+          <button class="copy-btn" type="button" data-copy-idx="${idx}">Copy Blueprint</button>
+        </div>
+      `).join("");
+      grid.querySelectorAll(".copy-btn").forEach((btn) => {
+        btn.onclick = () => {
+          const text = items[Number(btn.dataset.copyIdx)]?.prompt || "";
+          navigator.clipboard?.writeText(text).then(() => {
+            btn.textContent = "Copied!";
+            setTimeout(() => { btn.textContent = "Copy Blueprint"; }, 1400);
+          }).catch(() => {});
+        };
+      });
+    }
+    renderVault("video");
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.onclick = () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderVault(btn.dataset.tab);
+      };
     });
 
-    // Download Click Handler
-    btnDownload.addEventListener("click", async () => {
-      if (btnDownload.disabled) return;
+    // 5. Dynamic Live Plan Catalog synced with Worker
+    const API_BASE = "https://vip-payment-bot.abhayrawani122-mini-earn.workers.dev";
+    const FALLBACK_PLANS = [
+      { plan_key: "store_trial3", title: "AI Prompts Starter Pass", duration_label: "5 Days", amount: 30, badge: "Starter Pass", description: "5-day starter access to curated AI image & video prompts plus beginner Telegram prompt channel.", features: ["1,500+ ready-to-use AI image & video prompts", "Telegram starter prompt feed access", "5-day validity · zero auto-debit"] },
+      { plan_key: "store_premium30", title: "AI Image & Video Pro Prompts", duration_label: "30 Days", amount: 150, badge: "Most Popular", description: "30-day access to 7,000+ AI image & video prompts, daily workflow drops, and live Telegram classes.", features: ["7,000+ AI photo & cinematic video prompts", "Telegram Live Class & Q&A sessions", "Daily prompt updates & downloads"] },
+      { plan_key: "store_elite90", title: "AI Studio 90-Day Master Pass", duration_label: "90 Days", amount: 350, badge: "Best Value", description: "90-day complete access to AI video generation prompts, photorealistic workflows, and live Telegram workshops.", features: ["90 days full AI prompt library & video packs", "Live Telegram prompt engineering classes", "Best monthly value · one-time UPI pay"] },
+      { plan_key: "store_insta30", title: "Creator AI Reels & Video Prompts", duration_label: "30 Days", amount: 300, badge: "Creator Pack", description: "30-day specialized viral AI video, portrait lighting, and creator workflow prompts inside private TG channels.", features: ["AI video & reels motion prompt templates", "Consistent character & style workflows", "Private Telegram creator channel access"] },
+      { plan_key: "store_subhashree30", title: "Cinematic Portrait AI Prompt Vault", duration_label: "30 Days", amount: 150, badge: "Exclusive Vault", description: "30-day focused cinematic portrait, lighting setup, and custom seed/LoRA prompt vault with live updates.", features: ["Cinematic portrait & studio lighting prompts", "Midjourney, Flux & Kling prompt recipes", "30-day Telegram vault channel access"] }
+    ];
 
-      btnDownload.disabled = true;
-      btnDownload.innerHTML = '<div class="spinner"></div> Connecting 10Gbps Server...';
-
-      if (oldToken) {
-        // Legacy handling
-        if (oldToken.startsWith("web_")) {
-          window.location.href = atob(oldToken.replace("web_", ""));
-        } else {
-          window.location.href = "https://t.me/movie_boox_bot?start=" + oldToken;
-        }
+    function renderPlans(plans, checkoutEnabled) {
+      const grid = document.getElementById("plans-grid");
+      if (!plans || !plans.length) {
+        grid.innerHTML = '<div class="card-3d"><p class="plan-desc">Passes are updating. Please refresh shortly.</p></div>';
         return;
       }
+      grid.innerHTML = plans.map((plan) => {
+        const badgeText = plan.badge || "";
+        const featured = badgeText === "Most Popular" || badgeText === "Best Value";
+        const bullets = Array.isArray(plan.features) && plan.features.length
+          ? plan.features.slice(0, 4)
+          : [
+              `Validity: ${plan.duration_label || (plan.days ? plan.days + " Days" : "Lifetime")}`,
+              "AI image & video prompt channels",
+              "Instant UPI Order ID & UTR confirmation"
+            ];
+        return `
+          <article class="card-3d plan-card ${featured ? "featured" : ""}" data-tilt-3d>
+            <div>
+              ${badgeText ? `<span class="badge">${esc(badgeText)}</span>` : ""}
+              <h3 class="plan-title">${esc(plan.title)}</h3>
+              <div class="plan-term">${esc(plan.duration_label || (plan.days ? plan.days + " Days" : "Lifetime"))}</div>
+              <div class="price-row">
+                <span class="price">&#8377;${Number(plan.amount)}</span>
+                <span class="curr">INR &middot; one-time</span>
+              </div>
+              <p class="plan-desc">${esc(plan.description)}</p>
+              <ul class="list">
+                ${bullets.map((item) => `<li>${esc(item)}</li>`).join("")}
+              </ul>
+            </div>
+            <a class="btn btn-primary" href="/pay/?plan=${encodeURIComponent(plan.plan_key)}">
+              ${checkoutEnabled === false ? "View Pass Details" : `Unlock for &#8377;${Number(plan.amount)} via UPI`}
+            </a>
+          </article>
+        `;
+      }).join("");
+      bindTilt3D(grid);
+    }
 
-      try {
-        if (!resolvedData || !resolvedData.download_url) {
-          const res = await fetch(`${API_BASE}?id=${encodeURIComponent(targetId)}`);
-          resolvedData = await res.json();
-        }
+    renderPlans(FALLBACK_PLANS, true);
 
-        if (resolvedData && resolvedData.download_url) {
-          downloadText.textContent = "🚀 Starting Download...";
-          setTimeout(() => {
-            window.location.href = resolvedData.download_url;
-            setTimeout(() => {
-              btnDownload.disabled = false;
-              btnDownload.innerHTML = `
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z"/></svg>
-                Download Started (Click to Retry)
-              `;
-            }, 2500);
-          }, 300);
+    fetch(`${API_BASE}/web/plans`, { mode: "cors", cache: "no-store" })
+      .then((res) => res.ok ? res.json() : Promise.reject(new Error("HTTP " + res.status)))
+      .then((data) => {
+        if (data && data.ok && Array.isArray(data.plans) && data.plans.length) {
+          renderPlans(data.plans, data.checkout_enabled !== false);
+          document.getElementById("catalog-status").textContent = "Live pricing synced";
         } else {
-          throw new Error("Download URL could not be resolved");
+          document.getElementById("catalog-status").textContent = "Standard catalog";
         }
-      } catch (err) {
-        statusHint.textContent = "Primary mirror busy. Please try the Backup Server below.";
-        btnDownload.disabled = false;
-        btnDownload.textContent = "Retry Primary Download";
-        if (btnMirror.href) {
-          btnMirror.style.display = "flex";
-        }
-      }
-    });
+      })
+      .catch(() => {
+        document.getElementById("catalog-status").textContent = "Standard catalog";
+      });
   </script>
-
-  <!-- Adsterra Social Bar -->
-  <script src="https://pl29177700.profitablecpmratenetwork.com/7f/0d/45/7f0d45422613d17e5f1633d86a191b1b.js"></script>
 </body>
 </html>
