@@ -143,22 +143,34 @@
     function showPaidBill(data, sig) {
       stopPolling();
       if (tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
+      const inviteBtn = data.invite_link
+        ? `<a class="btn" id="tg-join-btn" href="${esc(data.invite_link)}" target="_blank" rel="noopener noreferrer">Open &amp; Join ${esc(data.channel_name || data.title)}</a>`
+        : "";
       app.innerHTML = `
         <span class="tag good">Membership Bill &middot; PAID</span>
         <h1>${esc(data.title)}</h1>
-        <p class="sub">Payment confirmed for your Telegram membership pass.</p>
+        <p class="sub">${data.fulfilled ? "Payment confirmed and channel access activated." : "Payment confirmed! Activating your membership access..."}</p>
         <div class="summary">
           <div class="row"><span class="k">Plan</span><span class="v">${esc(data.title)}</span></div>
           <div class="row"><span class="k">Channel</span><span class="v">${esc(data.channel_name || data.title)}</span></div>
           <div class="row"><span class="k">Validity</span><span class="v">${esc(data.duration_label)}</span></div>
+          ${data.valid_until_ist ? `<div class="row"><span class="k">Valid Until</span><span class="v">${esc(data.valid_until_ist)}</span></div>` : ""}
           ${data.has_discount ? `<div class="row"><span class="k">Applied Rate</span><span class="v">${esc(data.discount_label || "Special Rate")} (Base ₹${Number(data.base_amount)})</span></div>` : ""}
           <div class="row"><span class="k">Amount Paid</span><span class="v">₹${Number(data.amount)} ${esc(data.currency || "INR")}</span></div>
           <div class="row"><span class="k">Order ID</span><span class="v">${esc(data.order_id)}</span></div>
           ${data.utr ? `<div class="row"><span class="k">Bank UTR</span><span class="v">${esc(data.utr)}</span></div>` : ""}
-          <div class="row"><span class="k">Status</span><span class="v" style="color: var(--good)">PAID</span></div>
+          <div class="row"><span class="k">Status</span><span class="v" style="color: var(--good)">${data.fulfilled ? "ACTIVE" : "PAID"}</span></div>
         </div>
-        ${tg ? `<button class="btn" id="close-tg-btn" type="button">Return to Telegram Chat</button>` : `<a class="btn" href="/">Done</a>`}
+        ${inviteBtn}
+        ${tg ? `<button class="btn ${data.invite_link ? "btn-ghost" : ""}" id="close-tg-btn" type="button">Return to Telegram Chat</button>` : `<a class="btn ${data.invite_link ? "btn-ghost" : ""}" href="/">Done</a>`}
       `;
+      const joinBtn = document.getElementById("tg-join-btn");
+      if (joinBtn && data.invite_link && tg?.openTelegramLink) {
+        joinBtn.onclick = (e) => {
+          e.preventDefault();
+          tg.openTelegramLink(data.invite_link);
+        };
+      }
       const closeBtn = document.getElementById("close-tg-btn");
       if (closeBtn && tg) closeBtn.onclick = () => tg.close();
     }
@@ -177,7 +189,11 @@
       userPill.textContent = "Receipt";
       try {
         const data = await checkTgStatusOnce(orderId, sig);
-        if (data.paid) return showPaidBill(data, sig);
+        if (data.paid) {
+          showPaidBill(data, sig);
+          if (!data.fulfilled && attempt < 4) setTimeout(() => loadReceiptView(orderId, sig, attempt + 1), 2500);
+          return;
+        }
         const expired = data.status === "EXPIRED" || data.status === "TERMINATED";
         app.innerHTML = `
           <span class="tag ${expired ? "bad" : "warn"}">${expired ? "Expired" : "Pending Verification"}</span>
