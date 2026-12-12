@@ -4,12 +4,12 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>UPI Payment — VidPlays AI</title>
-  <script src="https://sdk.cashfree.com/js/v3/cashfree.js"></script>
+  <title>UPI Checkout — VidPlays AI</title>
+  <script src="https://sdk.cashfree.com/js/v3/cashfree.js" defer></script>
   <style>
     :root {
       --bg: #050711;
-      --surface: rgba(14, 19, 38, 0.9);
+      --surface: rgba(14, 19, 38, 0.92);
       --border: rgba(148, 163, 255, 0.18);
       --text: #f4f7ff;
       --muted: #9aa7c7;
@@ -34,9 +34,9 @@
       overflow-x: clip;
     }
     a { color: inherit; text-decoration: none; }
-    .wrap { width: min(480px, calc(100% - 22px)); margin: 0 auto; padding: 18px 0 36px; }
-    .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
-    .brand { display: inline-flex; align-items: center; gap: 9px; font-weight: 800; font-size: 1.04rem; }
+    .wrap { width: min(480px, calc(100% - 22px)); margin: 0 auto; padding: 20px 0 40px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+    .brand { display: inline-flex; align-items: center; gap: 9px; font-weight: 800; font-size: 1.05rem; }
     .logo {
       width: 32px;
       height: 32px;
@@ -54,7 +54,7 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 20px;
-      padding: 20px;
+      padding: 22px;
       backdrop-filter: blur(16px);
       box-shadow: 0 22px 55px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
@@ -62,54 +62,24 @@
     .tag.good { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.3); }
     .tag.warn { background: rgba(245, 158, 11, 0.16); color: #fcd34d; border-color: rgba(245, 158, 11, 0.3); }
     .tag.bad { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border-color: rgba(239, 68, 68, 0.3); }
-    h1 { margin: 0 0 4px; font-size: 1.32rem; letter-spacing: -0.02em; }
-    .sub { margin: 0 0 14px; color: var(--muted); font-size: 0.88rem; }
-    .summary { background: rgba(5, 7, 17, 0.62); border: 1px solid var(--border); border-radius: 14px; padding: 13px 14px; display: grid; gap: 8px; margin-bottom: 16px; }
-    .row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 0.89rem; }
+    h1 { margin: 0 0 6px; font-size: 1.36rem; letter-spacing: -0.02em; }
+    .sub { margin: 0 0 16px; color: var(--muted); font-size: 0.89rem; }
+    .summary { background: rgba(5, 7, 17, 0.62); border: 1px solid var(--border); border-radius: 14px; padding: 14px 15px; display: grid; gap: 9px; margin-bottom: 18px; }
+    .row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 0.9rem; }
     .row .k { color: var(--muted); }
     .row .v { font-weight: 700; text-align: right; word-break: break-all; }
-    .amount { font-size: 1.45rem; font-weight: 900; color: #fff; }
-
-    /* Inline Cashfree QR Box right inside our page */
-    .qr-card {
-      background: #ffffff;
-      color: #0f172a;
-      border-radius: 16px;
-      padding: 16px 14px 12px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 14px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
-      min-height: 256px;
-    }
-    .qr-mount {
-      width: 224px;
-      min-height: 224px;
-      display: grid;
-      place-items: center;
-    }
-    .qr-caption {
-      margin-top: 8px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: #334155;
-      text-align: center;
-    }
-    .qr-loading { font-size: 0.84rem; color: #475569; text-align: center; padding: 20px; font-weight: 600; }
-
+    .amount { font-size: 1.5rem; font-weight: 900; color: #fff; }
     .btn {
       width: 100%;
-      min-height: 46px;
+      min-height: 48px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
-      padding: 12px 16px;
+      padding: 13px 16px;
       border-radius: 12px;
       border: 0;
-      font-size: 0.94rem;
+      font-size: 0.96rem;
       font-weight: 700;
       cursor: pointer;
       background: linear-gradient(135deg, var(--accent), #4f46e5 55%, #0891b2);
@@ -117,12 +87,9 @@
       box-shadow: 0 10px 26px rgba(124, 58, 237, 0.35);
     }
     .btn[disabled] { opacity: 0.6; cursor: not-allowed; }
-    .btn-secondary { margin-top: 9px; background: rgba(255, 255, 255, 0.06); box-shadow: none; border: 1px solid var(--border); font-weight: 600; }
-    .live-poll { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 0.81rem; color: #a5f3fc; margin-bottom: 12px; font-weight: 600; }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--cyan); animation: pulse 1.5s infinite; }
-    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
-    .notice { margin-top: 12px; font-size: 0.79rem; color: var(--muted); text-align: center; }
-    .err { margin-top: 10px; padding: 11px 13px; border-radius: 11px; background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.3); color: #fecaca; font-size: 0.85rem; display: none; }
+    .btn-secondary { margin-top: 10px; background: rgba(255, 255, 255, 0.06); box-shadow: none; border: 1px solid var(--border); font-weight: 600; }
+    .notice { margin-top: 14px; font-size: 0.8rem; color: var(--muted); text-align: center; }
+    .err { margin-top: 12px; padding: 11px 13px; border-radius: 11px; background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.3); color: #fecaca; font-size: 0.86rem; display: none; }
     .plan-list { display: grid; gap: 10px; margin-bottom: 14px; }
     .plan-opt { display: flex; justify-content: space-between; align-items: center; padding: 13px 14px; border-radius: 12px; border: 1px solid var(--border); background: rgba(255, 255, 255, 0.04); }
     .plan-opt:hover { border-color: rgba(103, 232, 249, 0.55); }
@@ -140,11 +107,7 @@
       <a class="back" href="/#plans">&larr; All Passes</a>
     </div>
 
-    <div class="panel" id="app">
-      <span class="tag">Instant UPI QR</span>
-      <h1>Loading checkout...</h1>
-      <p class="sub">Generating your live UPI payment QR code.</p>
-    </div>
+    <div class="panel" id="app"></div>
 
     <div class="foot">
       Secured by Cashfree Payments &middot; GPay, PhonePe, Paytm, BHIM<br />
@@ -156,11 +119,20 @@
 
   <script>
     const API_BASE = "https://vip-payment-bot.abhayrawani122-mini-earn.workers.dev";
+    const FALLBACK_PLANS = [
+      { plan_key: "store_trial3", title: "AI Prompts Starter Pass", duration_label: "5 Days", amount: 30, description: "5-day starter access to curated AI image & video prompts plus beginner Telegram prompt channel." },
+      { plan_key: "store_premium30", title: "AI Image & Video Pro Prompts", duration_label: "30 Days", amount: 150, description: "30-day access to 7,000+ AI image & video prompts, daily workflow drops, and live Telegram classes." },
+      { plan_key: "store_elite90", title: "AI Studio 90-Day Master Pass", duration_label: "90 Days", amount: 350, description: "90-day complete access to AI video generation prompts, photorealistic workflows, and live Telegram workshops." },
+      { plan_key: "store_insta30", title: "Creator AI Reels & Video Prompts", duration_label: "30 Days", amount: 300, description: "30-day specialized viral AI video, portrait lighting, and creator workflow prompts inside private TG channels." },
+      { plan_key: "store_subhashree30", title: "Cinematic Portrait AI Prompt Vault", duration_label: "30 Days", amount: 150, description: "30-day focused cinematic portrait, lighting setup, and custom seed/LoRA prompt vault with live updates." }
+    ];
+
     const params = new URLSearchParams(location.search);
     const planParam = (params.get("plan") || "").trim().toLowerCase();
     const orderIdParam = (params.get("order_id") || "").trim();
     const sigParam = (params.get("s") || "").trim();
     const app = document.getElementById("app");
+    let activeOrder = null;
     let pollTimer = null;
 
     function esc(v) {
@@ -176,7 +148,7 @@
       app.innerHTML = `
         <span class="tag good">Payment Confirmed</span>
         <h1>Payment Successful</h1>
-        <p class="sub">Save your Order ID and bank UTR reference below for access verification.</p>
+        <p class="sub">Save your Order ID and bank UTR reference below for verification.</p>
         <div class="summary">
           <div class="row"><span class="k">Pass</span><span class="v">${esc(data.title)} (${esc(data.duration_label)})</span></div>
           <div class="row"><span class="k">Amount Paid</span><span class="v">&#8377;${Number(data.amount)} ${esc(data.currency || "INR")}</span></div>
@@ -209,7 +181,7 @@
         app.innerHTML = `
           <span class="tag ${isExpired ? "bad" : "warn"}">${isExpired ? "Session Expired" : "Checking Payment"}</span>
           <h1>${isExpired ? "Session expired" : "Awaiting UPI confirmation"}</h1>
-          <p class="sub">${isExpired ? "Start a fresh payment below." : "If you paid in your UPI app, confirmation appears automatically within seconds."}</p>
+          <p class="sub">${isExpired ? "Start a fresh payment below." : "If you completed payment in your UPI app, confirmation appears automatically within seconds."}</p>
           <div class="summary">
             <div class="row"><span class="k">Pass</span><span class="v">${esc(data.title)} (${esc(data.duration_label)})</span></div>
             <div class="row"><span class="k">Amount</span><span class="v">&#8377;${Number(data.amount)} INR</span></div>
@@ -217,7 +189,7 @@
             <div class="row"><span class="k">Status</span><span class="v">${esc(data.status)}</span></div>
           </div>
           ${isExpired
-            ? `<a class="btn" href="/pay/?plan=${encodeURIComponent(data.plan_key)}">Generate New UPI QR</a>`
+            ? `<a class="btn" href="/pay/?plan=${encodeURIComponent(data.plan_key)}">Pay Again via UPI</a>`
             : `<button class="btn" id="recheck-btn" type="button">Check Payment Status</button>`
           }
           <a class="btn btn-secondary" href="/contact.html">Support</a>
@@ -236,196 +208,176 @@
       }
     }
 
-    async function initInlineQrCheckout(selected) {
+    function startPolling(orderId, sig) {
+      stopPolling();
+      let ticks = 0;
+      pollTimer = setInterval(async () => {
+        ticks += 1;
+        if (ticks > 90) { stopPolling(); return; }
+        try {
+          const st = await checkStatusOnce(orderId, sig);
+          if (st.paid) showPaidReceipt(st);
+        } catch {}
+      }, 4000);
+    }
+
+    async function ensureCashfreeSdk() {
+      for (let i = 0; i < 40; i++) {
+        if (typeof window.Cashfree === "function") return window.Cashfree;
+        await new Promise((r) => setTimeout(r, 150));
+      }
+      throw new Error("Payment SDK failed to load. Please disable ad blockers and reload.");
+    }
+
+    async function openCashfreeModal(selected, btn, errBox, verifyBtn) {
+      errBox.style.display = "none";
+      btn.disabled = true;
+      const origText = btn.textContent;
+      btn.textContent = "Opening Cashfree UPI...";
+      try {
+        const CashfreeFn = await ensureCashfreeSdk();
+        if (!activeOrder || activeOrder.planKey !== selected.plan_key) {
+          const res = await fetch(`${API_BASE}/web/create-order`, {
+            method: "POST",
+            mode: "cors",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ plan_key: selected.plan_key })
+          });
+          const data = await res.json();
+          if (!res.ok || !data.ok || !data.payment_session_id) {
+            throw new Error(data.error || "Could not create payment session.");
+          }
+          activeOrder = {
+            planKey: selected.plan_key,
+            orderId: data.order_id,
+            sig: data.sig,
+            sessionId: data.payment_session_id
+          };
+          const ordRow = document.getElementById("ord-row");
+          const ordVal = document.getElementById("ord-id");
+          if (ordRow && ordVal) {
+            ordRow.style.display = "flex";
+            ordVal.textContent = activeOrder.orderId;
+          }
+          if (verifyBtn) verifyBtn.style.display = "inline-flex";
+          startPolling(activeOrder.orderId, activeOrder.sig);
+        }
+
+        const cashfree = CashfreeFn({ mode: "production" });
+        const result = await cashfree.checkout({
+          paymentSessionId: activeOrder.sessionId,
+          redirectTarget: "_modal"
+        });
+        if (result && result.error) {
+          throw new Error(result.error.message || "Payment modal closed.");
+        }
+        const st = await checkStatusOnce(activeOrder.orderId, activeOrder.sig).catch(() => null);
+        if (st && st.paid) return showPaidReceipt(st);
+      } catch (err) {
+        errBox.textContent = err.message || "Could not open Cashfree UPI. Please try again.";
+        errBox.style.display = "block";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = origText;
+      }
+    }
+
+    function renderPlanChooser(plans) {
       app.innerHTML = `
-        <span class="tag">Scan UPI QR &middot; Stay on Page</span>
+        <span class="tag">Select Pass</span>
+        <h1>Choose a pass</h1>
+        <p class="sub">Pick a VidPlays AI pass for instant UPI payment.</p>
+        <div class="plan-list">
+          ${plans.map((p) => `
+            <a class="plan-opt" href="/pay/?plan=${encodeURIComponent(p.plan_key)}">
+              <div>
+                <strong>${esc(p.title)}</strong><br />
+                <span style="color: var(--muted); font-size: 0.84rem;">${esc(p.duration_label)}</span>
+              </div>
+              <strong>&#8377;${Number(p.amount)}</strong>
+            </a>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function renderSelectedPlan(selected, checkoutEnabled) {
+      app.innerHTML = `
+        <span class="tag">Instant UPI Payment</span>
         <h1>${esc(selected.title)}</h1>
         <p class="sub">${esc(selected.description)}</p>
         <div class="summary">
           <div class="row"><span class="k">Validity</span><span class="v">${esc(selected.duration_label)}</span></div>
-          <div class="row"><span class="k">Order ID</span><span class="v" id="ord-id">Creating...</span></div>
+          <div class="row"><span class="k">Billing Type</span><span class="v">One-time (No Auto-Debit)</span></div>
+          <div class="row" id="ord-row" style="display: none;"><span class="k">Order ID</span><span class="v" id="ord-id"></span></div>
           <div class="row"><span class="k">Amount</span><span class="v amount">&#8377;${Number(selected.amount)} INR</span></div>
         </div>
-        <div class="qr-card" id="qr-card">
-          <div class="qr-mount" id="upi-qr-mount">
-            <div class="qr-loading">Generating live UPI QR code...</div>
-          </div>
-          <div class="qr-caption">Scan with GPay, PhonePe, Paytm, or any UPI app</div>
-        </div>
-        <div class="live-poll" id="poll-note"><span class="dot"></span> Waiting for UPI payment confirmation...</div>
-        <button class="btn" id="check-now-btn" type="button">I Have Paid &mdash; Verify Now</button>
-        <button class="btn btn-secondary" id="modal-btn" type="button">Pay via In-Page UPI App Picker</button>
+        <button class="btn" id="pay-btn" type="button" ${checkoutEnabled === false ? "disabled" : ""}>
+          ${checkoutEnabled === false ? "Checkout Temporarily Unavailable" : `Pay &#8377;${Number(selected.amount)} via UPI`}
+        </button>
+        <button class="btn btn-secondary" id="verify-btn" type="button" style="display: none;">Check Payment Status</button>
         <a class="btn btn-secondary" href="/#plans">Choose Different Pass</a>
         <div class="err" id="pay-err"></div>
-        <p class="notice">One-time UPI payment. Confirmation &amp; UTR receipt appear right here automatically.</p>
+        <p class="notice">Opens Cashfree UPI QR &amp; app selector right on this page.</p>
       `;
 
+      if (checkoutEnabled === false) return;
+      const btn = document.getElementById("pay-btn");
+      const verifyBtn = document.getElementById("verify-btn");
       const errBox = document.getElementById("pay-err");
-      const qrMount = document.getElementById("upi-qr-mount");
-      const ordIdEl = document.getElementById("ord-id");
-      const checkBtn = document.getElementById("check-now-btn");
-      const modalBtn = document.getElementById("modal-btn");
 
-      function showErr(msg) {
-        errBox.textContent = msg;
-        errBox.style.display = "block";
-      }
-
-      try {
-        if (typeof window.Cashfree !== "function") {
-          throw new Error("Payment SDK blocked or failed to load. Please disable ad blockers and reload.");
+      btn.onclick = () => openCashfreeModal(selected, btn, errBox, verifyBtn);
+      verifyBtn.onclick = async () => {
+        if (!activeOrder) return;
+        verifyBtn.disabled = true;
+        verifyBtn.textContent = "Checking...";
+        try {
+          const st = await checkStatusOnce(activeOrder.orderId, activeOrder.sig);
+          if (st.paid) return showPaidReceipt(st);
+          errBox.textContent = `Status: ${st.status} — Complete payment in the UPI window first.`;
+          errBox.style.display = "block";
+        } catch (e) {
+          errBox.textContent = e.message || "Could not check status.";
+          errBox.style.display = "block";
+        } finally {
+          verifyBtn.disabled = false;
+          verifyBtn.textContent = "Check Payment Status";
         }
-        const orderRes = await fetch(`${API_BASE}/web/create-order`, {
-          method: "POST",
-          mode: "cors",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ plan_key: selected.plan_key })
-        });
-        const orderData = await orderRes.json();
-        if (!orderRes.ok || !orderData.ok || !orderData.payment_session_id) {
-          throw new Error(orderData.error || "Could not create payment session.");
-        }
-
-        const orderId = orderData.order_id;
-        const sig = orderData.sig;
-        const sessionId = orderData.payment_session_id;
-        ordIdEl.textContent = orderId;
-
-        const cashfree = window.Cashfree({ mode: "production" });
-        const upiQr = cashfree.create("upiQr", { values: { size: "220px" } });
-
-        upiQr.on("loaderror", (e) => {
-          qrMount.innerHTML = `<div class="qr-loading">Inline QR preview unavailable on this browser. Tap <strong>Pay via In-Page UPI App Picker</strong> below.</div>`;
-          if (e?.error?.message) showErr(e.error.message);
-        });
-
-        let payTriggered = false;
-        async function triggerInlineQrPay() {
-          if (payTriggered) return;
-          payTriggered = true;
-          try {
-            const payResult = await cashfree.pay({
-              paymentMethod: upiQr,
-              paymentSessionId: sessionId,
-              redirectTarget: "if_required"
-            });
-            if (payResult && payResult.error) {
-              showErr(payResult.error.message || "Could not load inline QR. Try the In-Page UPI App Picker button below.");
-            } else {
-              const st = await checkStatusOnce(orderId, sig).catch(() => null);
-              if (st && st.paid) showPaidReceipt(st);
-            }
-          } catch (e) {
-            showErr(e.message || "Could not load inline QR.");
-          }
-        }
-
-        upiQr.on("ready", () => {
-          triggerInlineQrPay();
-        });
-
-        qrMount.innerHTML = "";
-        upiQr.mount("#upi-qr-mount");
-        // Fallback if ready fired synchronously or slightly after mount
-        setTimeout(() => { if (!payTriggered) triggerInlineQrPay(); }, 900);
-
-        modalBtn.onclick = async () => {
-          errBox.style.display = "none";
-          try {
-            const res = await cashfree.checkout({
-              paymentSessionId: sessionId,
-              redirectTarget: "_modal"
-            });
-            if (res && res.error) showErr(res.error.message || "Modal checkout closed.");
-            const st = await checkStatusOnce(orderId, sig).catch(() => null);
-            if (st && st.paid) showPaidReceipt(st);
-          } catch (e) {
-            showErr(e.message || "Could not open UPI picker.");
-          }
-        };
-
-        checkBtn.onclick = async () => {
-          checkBtn.disabled = true;
-          checkBtn.textContent = "Checking payment...";
-          try {
-            const st = await checkStatusOnce(orderId, sig);
-            if (st.paid) return showPaidReceipt(st);
-            document.getElementById("poll-note").innerHTML = `<span class="dot"></span> Status: ${esc(st.status)} — Complete UPI scan to confirm.`;
-          } catch (e) {
-            showErr(e.message || "Could not check status yet.");
-          } finally {
-            checkBtn.disabled = false;
-            checkBtn.textContent = "I Have Paid — Verify Now";
-          }
-        };
-
-        let ticks = 0;
-        pollTimer = setInterval(async () => {
-          ticks += 1;
-          if (ticks > 90) { stopPolling(); return; }
-          try {
-            const st = await checkStatusOnce(orderId, sig);
-            if (st.paid) showPaidReceipt(st);
-          } catch {}
-        }, 4500);
-      } catch (err) {
-        qrMount.innerHTML = `<div class="qr-loading">QR could not load automatically.</div>`;
-        showErr(err.message || "Failed to initialize checkout.");
-      }
+      };
     }
 
-    async function loadPlanCheckout() {
+    async function init() {
+      if (orderIdParam && sigParam) {
+        app.innerHTML = `<span class="tag">Verifying</span><h1>Checking payment...</h1><p class="sub">Confirming your Order ID and UTR status.</p>`;
+        return loadReceiptView(orderIdParam, sigParam);
+      }
+
+      const fallbackSelected = planParam ? FALLBACK_PLANS.find((p) => p.plan_key === planParam) : null;
+      if (fallbackSelected) {
+        renderSelectedPlan(fallbackSelected, true);
+      } else if (!planParam) {
+        renderPlanChooser(FALLBACK_PLANS);
+      } else {
+        app.innerHTML = `<span class="tag">Loading</span><h1>Loading pass...</h1><p class="sub">Fetching latest pass details.</p>`;
+      }
+
       try {
         const res = await fetch(`${API_BASE}/web/plans`, { mode: "cors", cache: "no-store" });
         const data = await res.json();
-        if (!res.ok || !data.ok || !Array.isArray(data.plans)) {
-          throw new Error(data.error || "Unable to load passes.");
-        }
+        if (!res.ok || !data.ok || !Array.isArray(data.plans)) return;
         const selected = planParam ? data.plans.find((p) => p.plan_key === planParam) : null;
         if (!selected) {
-          app.innerHTML = `
-            <span class="tag">Select Pass</span>
-            <h1>Choose a pass</h1>
-            <p class="sub">Pick a VidPlays AI pass for instant inline UPI QR payment.</p>
-            <div class="plan-list">
-              ${data.plans.map((p) => `
-                <a class="plan-opt" href="/pay/?plan=${encodeURIComponent(p.plan_key)}">
-                  <div>
-                    <strong>${esc(p.title)}</strong><br />
-                    <span style="color: var(--muted); font-size: 0.84rem;">${esc(p.duration_label)}</span>
-                  </div>
-                  <strong>&#8377;${Number(p.amount)}</strong>
-                </a>
-              `).join("")}
-            </div>
-          `;
+          renderPlanChooser(data.plans);
           return;
         }
-        if (data.checkout_enabled === false) {
-          app.innerHTML = `
-            <span class="tag warn">Temporarily Unavailable</span>
-            <h1>${esc(selected.title)}</h1>
-            <p class="sub">Online UPI checkout is temporarily unavailable. Please try again soon.</p>
-            <a class="btn" href="/">Back to VidPlays AI</a>
-          `;
-          return;
+        // Only re-render if checkout wasn't already started by user or amount/title changed
+        if (!activeOrder) {
+          renderSelectedPlan(selected, data.checkout_enabled !== false);
         }
-        await initInlineQrCheckout(selected);
-      } catch (err) {
-        app.innerHTML = `
-          <span class="tag bad">Unavailable</span>
-          <h1>Checkout unavailable</h1>
-          <p class="sub">${esc(err.message || "Could not connect to server.")}</p>
-          <a class="btn" href="/">Back to VidPlays AI</a>
-        `;
-      }
+      } catch {}
     }
 
-    if (orderIdParam && sigParam) {
-      loadReceiptView(orderIdParam, sigParam);
-    } else {
-      loadPlanCheckout();
-    }
+    init();
   </script>
 </body>
 </html>
