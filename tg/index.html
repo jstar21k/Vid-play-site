@@ -94,6 +94,8 @@
     .btn[disabled] { opacity: 0.6; cursor: not-allowed; }
     .btn-ghost { margin-top: 9px; background: rgba(255, 255, 255, 0.06); color: var(--text); border: 1px solid var(--border); font-weight: 600; }
     .err { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.35); color: #fecaca; font-size: 0.84rem; display: none; }
+    .hint { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.32); color: #bae6fd; font-size: 0.82rem; line-height: 1.45; }
+    .mini-note { margin: 8px 0 0; color: var(--muted); font-size: 0.78rem; text-align: center; line-height: 1.4; }
     .loader-row { display: flex; align-items: center; gap: 12px; margin: 4px 0 6px; }
     .spin { width: 22px; height: 22px; flex: 0 0 22px; border: 2.5px solid rgba(99, 102, 241, 0.24); border-top-color: #38bdf8; border-radius: 999px; animation: cfspin 0.75s linear infinite; }
     @keyframes cfspin { to { transform: rotate(360deg); } }
@@ -132,6 +134,12 @@
     const initData = tg && tg.initData ? tg.initData : "";
     const startParam = String(tg?.initDataUnsafe?.start_param || params.get("startapp") || params.get("ctx") || "").trim().toLowerCase();
     const isNativeMiniApp = Boolean(tg && tg.initData);
+    const ua = navigator.userAgent || "";
+    const isAndroid = /Android/i.test(ua);
+    const isIOS = /iPhone|iPad|iPod/i.test(ua);
+    const isMobile = isAndroid || isIOS || /Mobile/i.test(ua);
+    const isAndroidWebView = isAndroid && (/;\s*wv\)/i.test(ua) || /Telegram/i.test(ua));
+    const isBrowserHandoff = params.get("go") === "1";
 
     const app = document.getElementById("app");
     const userPill = document.getElementById("user-pill");
@@ -324,35 +332,66 @@
       }
     }
 
-    async function startPlanPayment(plan, btn, errBox, verifyBtn) {
+    function startOrderPolling(order) {
+      if (!order || !order.order_id || !order.sig) return;
+      activeOrderSig = { orderId: order.order_id };
+      stopPolling();
+      let ticks = 0;
+      pollTimer = setInterval(async () => {
+        ticks += 1;
+        if (ticks > 120) { stopPolling(); return; }
+        try {
+          const st = await checkTgStatusOnce(order.order_id, order.sig);
+          if (st.paid) showPaidBill(st, order.sig);
+        } catch {}
+      }, 2000);
+    }
+
+    function buildExternalCheckoutUrl(plan) {
+      if (startParam) return `${location.origin}/tg/?ctx=${encodeURIComponent(startParam)}&go=1`;
+      if (linkToken) return `${location.origin}/tg/?t=${encodeURIComponent(linkToken)}&go=1`;
+      return `${location.origin}/tg/?plan=${encodeURIComponent(plan.plan_key)}&go=1`;
+    }
+
+    async function openInExternalBrowser(plan, statusBox, verifyBtn) {
+      const order = await ensurePlanOrder(plan, verifyBtn).catch(() => null);
+      if (order) startOrderPolling(order);
+      const extUrl = buildExternalCheckoutUrl(plan);
+      if (statusBox) {
+        statusBox.innerHTML = isAndroid
+          ? `Browser opened! Finish payment in <b>GPay / PhonePe / Paytm</b> — your access link arrives automatically in Telegram chat.<br><br>If Telegram still opened an internal window and UPI app fails, tap <b>&#8942; (top right) &rarr; Open in Chrome</b>.`
+          : `Browser opened! Complete payment in your UPI app — your access link arrives automatically in Telegram chat.`;
+        statusBox.style.display = "block";
+      }
+      if (tg?.openLink) {
+        const opts = isAndroid ? { try_instant_view: false, try_browser: "chrome" } : { try_instant_view: false };
+        tg.openLink(extUrl, opts);
+        return;
+      }
+      window.open(extUrl, "_blank", "noopener");
+    }
+
+    async function startPlanPayment(plan, btn, errBox, verifyBtn, redirectTarget = "_modal") {
       if (modalOpening) return;
       modalOpening = true;
       if (errBox) errBox.style.display = "none";
       if (btn) btn.disabled = true;
       const orig = btn ? btn.textContent : "";
-      if (btn) btn.textContent = "Opening UPI QR...";
+      if (btn) btn.textContent = redirectTarget === "_self" ? "Opening UPI Apps..." : "Opening UPI QR...";
 
       try {
         const [cashfree, order] = await Promise.all([
           ensureCashfreeClient(),
           ensurePlanOrder(plan, verifyBtn),
         ]);
-        activeOrderSig = { orderId: order.order_id };
-
-        stopPolling();
-        let ticks = 0;
-        pollTimer = setInterval(async () => {
-          ticks += 1;
-          if (ticks > 120) { stopPolling(); return; }
-          try {
-            const st = await checkTgStatusOnce(currentOrder.order_id, currentOrder.sig);
-            if (st.paid) showPaidBill(st, currentOrder.sig);
-          } catch {}
-        }, 2000);
+        startOrderPolling(order);
+        if (redirectTarget === "_self" && startParam) {
+          try { sessionStorage.setItem("cf_auto_" + startParam, "1"); } catch {}
+        }
 
         const result = await cashfree.checkout({
           paymentSessionId: order.payment_session_id,
-          redirectTarget: "_modal"
+          redirectTarget
         });
         const latest = await checkTgStatusOnce(order.order_id, order.sig).catch(() => null);
         if (latest && latest.paid) {
@@ -389,6 +428,8 @@
 
     function renderPlanCheckout(plan, checkoutEnabled) {
       const canSwitch = !sessionLocked && sessionPlans.length > 1;
+      const mobileInTelegram = isNativeMiniApp && isMobile;
+      const mobileInWebView = !isNativeMiniApp && isBrowserHandoff && isAndroidWebView;
       if (tg?.BackButton) {
         if (canSwitch) {
           tg.BackButton.show();
@@ -408,20 +449,44 @@
           <div class="row"><span class="k">Order ID</span><span class="v" id="tg-ord-id">${currentOrder && currentOrder.plan_key === plan.plan_key ? esc(currentOrder.order_id) : "Ready"}</span></div>
           <div class="row"><span class="k">Payable Amount</span><span class="v" style="font-size:1.25rem;">₹${Number(plan.amount)} INR</span></div>
         </div>
+        ${mobileInWebView ? `<div class="hint" style="margin:0 0 12px;">Telegram's in-app browser blocks <b>GPay / PhonePe / Paytm</b> redirects. Tap <b>&#8942; (top right) &rarr; Open in Chrome</b>, or scan QR below.</div>` : ""}
         <button class="btn" id="tg-pay-btn" type="button" ${checkoutEnabled === false ? "disabled" : ""}>
-          ${checkoutEnabled === false ? "Checkout Temporarily Unavailable" : `Pay ₹${Number(plan.amount)} via UPI`}
+          ${checkoutEnabled === false
+            ? "Checkout Temporarily Unavailable"
+            : mobileInTelegram
+              ? `💳 Pay ₹${Number(plan.amount)} · GPay / PhonePe / Paytm`
+              : `💳 Pay ₹${Number(plan.amount)} via UPI`}
         </button>
-        <button class="btn btn-ghost" id="tg-verify-btn" type="button" style="display:none;">Verify Payment Status</button>
+        ${mobileInTelegram ? `<p class="mini-note">Opens your mobile browser so GPay, PhonePe &amp; Paytm work smoothly without WebView crash.</p>` : ""}
+        ${mobileInTelegram || mobileInWebView ? `<button class="btn btn-ghost" id="tg-qr-btn" type="button" ${checkoutEnabled === false ? "disabled" : ""}>📷 Show QR Code Only (Scan from 2nd Phone)</button>` : ""}
+        <div class="hint" id="tg-browser-hint" style="display:none;"></div>
+        <button class="btn btn-ghost" id="tg-verify-btn" type="button" style="${currentOrder && currentOrder.plan_key === plan.plan_key ? "display:inline-flex;" : "display:none;"}">Verify Payment Status</button>
         ${canSwitch ? `<button class="btn btn-ghost" id="tg-back-btn" type="button">Change Plan</button>` : ""}
         <div class="err" id="tg-err"></div>
       `;
       const payBtn = document.getElementById("tg-pay-btn");
+      const qrBtn = document.getElementById("tg-qr-btn");
+      const hintBox = document.getElementById("tg-browser-hint");
       const verifyBtn = document.getElementById("tg-verify-btn");
       const backBtn = document.getElementById("tg-back-btn");
       const errBox = document.getElementById("tg-err");
       if (backBtn) backBtn.onclick = () => renderPlanList(checkoutEnabled);
       if (checkoutEnabled !== false) {
-        payBtn.onclick = () => startPlanPayment(plan, payBtn, errBox, verifyBtn);
+        if (mobileInTelegram) {
+          payBtn.onclick = () => openInExternalBrowser(plan, hintBox, verifyBtn);
+          if (qrBtn) {
+            qrBtn.onclick = () => {
+              if (hintBox) {
+                hintBox.innerHTML = "Scan <b>Click to see QR</b> from another phone or save &amp; upload in GPay/Paytm. Avoid tapping UPI app icons inside Telegram.";
+                hintBox.style.display = "block";
+              }
+              startPlanPayment(plan, qrBtn, errBox, verifyBtn, "_modal");
+            };
+          }
+        } else {
+          payBtn.onclick = () => startPlanPayment(plan, payBtn, errBox, verifyBtn, isMobile ? "_self" : "_modal");
+          if (qrBtn) qrBtn.onclick = () => startPlanPayment(plan, qrBtn, errBox, verifyBtn, "_modal");
+        }
         if (sessionLocked && sessionPlans.length === 1) {
           ensureCashfreeClient().catch(() => {});
           ensurePlanOrder(plan, verifyBtn).catch(() => {});
@@ -528,18 +593,29 @@
         }
         const pre = data.preselected_plan ? sessionPlans.find((p) => p.plan_key === data.preselected_plan) : null;
         if (pre && data.checkout_enabled !== false) {
-          await sdkPromise;
-          const outcome = await startPlanPayment(pre, null, null, null);
-          if (outcome === true || paidRendered) return;
-          renderPlanCheckout(pre, true);
-          const verifyBtn = document.getElementById("tg-verify-btn");
-          const errBox = document.getElementById("tg-err");
-          if (verifyBtn && currentOrder && currentOrder.plan_key === pre.plan_key) {
-            verifyBtn.style.display = "inline-flex";
-          }
-          if (errBox && typeof outcome === "string" && outcome) {
-            errBox.textContent = outcome;
-            errBox.style.display = "block";
+          const skipAutoSelf = (() => {
+            if (!startParam) return false;
+            try { return sessionStorage.getItem("cf_auto_" + startParam) === "1"; } catch { return false; }
+          })();
+          const canAutoModal = !isNativeMiniApp ? (!isAndroidWebView && !skipAutoSelf) : !isMobile;
+          if (canAutoModal) {
+            await sdkPromise;
+            const target = isNativeMiniApp ? "_modal" : (isMobile ? "_self" : "_modal");
+            const outcome = await startPlanPayment(pre, null, null, null, target);
+            if (outcome === true || paidRendered) return;
+            renderPlanCheckout(pre, true);
+            const verifyBtn = document.getElementById("tg-verify-btn");
+            const errBox = document.getElementById("tg-err");
+            if (verifyBtn && currentOrder && currentOrder.plan_key === pre.plan_key) {
+              verifyBtn.style.display = "inline-flex";
+            }
+            if (errBox && typeof outcome === "string" && outcome) {
+              errBox.textContent = outcome;
+              errBox.style.display = "block";
+            }
+          } else {
+            renderPlanCheckout(pre, true);
+            if (isNativeMiniApp && currentOrder) startOrderPolling(currentOrder);
           }
         } else if (pre) {
           renderPlanCheckout(pre, false);
