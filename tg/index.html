@@ -6,8 +6,12 @@
   <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#070b16" />
   <title>Membership Checkout</title>
+  <link rel="preconnect" href="https://vip-payment-bot.abhayrawani122-mini-earn.workers.dev" crossorigin />
+  <link rel="preconnect" href="https://sdk.cashfree.com" crossorigin />
+  <link rel="preconnect" href="https://api.cashfree.com" crossorigin />
+  <link rel="dns-prefetch" href="https://payments.cashfree.com" />
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <script src="https://sdk.cashfree.com/js/v3/cashfree.js"></script>
+  <script src="https://sdk.cashfree.com/js/v3/cashfree.js" async></script>
   <style>
     :root {
       --bg: var(--tg-theme-bg-color, #070b16);
@@ -90,20 +94,23 @@
     .btn[disabled] { opacity: 0.6; cursor: not-allowed; }
     .btn-ghost { margin-top: 9px; background: rgba(255, 255, 255, 0.06); color: var(--text); border: 1px solid var(--border); font-weight: 600; }
     .err { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.35); color: #fecaca; font-size: 0.84rem; display: none; }
+    .loader-row { display: flex; align-items: center; gap: 12px; margin: 4px 0 6px; }
+    .spin { width: 22px; height: 22px; flex: 0 0 22px; border: 2.5px solid rgba(99, 102, 241, 0.24); border-top-color: #38bdf8; border-radius: 999px; animation: cfspin 0.75s linear infinite; }
+    @keyframes cfspin { to { transform: rotate(360deg); } }
     .foot { margin-top: 14px; text-align: center; font-size: 0.77rem; color: var(--muted); }
   </style>
 </head>
 <body>
   <div class="wrap">
     <div class="head">
-      <div class="title-bar">Membership Plans</div>
-      <div class="user-pill" id="user-pill">Verifying...</div>
+      <div class="title-bar">UPI Checkout</div>
+      <div class="user-pill" id="user-pill">Connecting...</div>
     </div>
 
     <div class="card" id="app">
-      <span class="tag">Telegram Mini App</span>
-      <h1>Loading your plans...</h1>
-      <p class="sub">Checking your personal rates and validity options.</p>
+      <span class="tag">Instant UPI</span>
+      <div class="loader-row"><span class="spin" aria-hidden="true"></span><h1 style="margin:0;">Opening UPI QR...</h1></div>
+      <p class="sub" style="margin-bottom:0;">Launching your instant UPI payment screen.</p>
     </div>
 
     <div class="foot">Secured UPI Checkout &middot; Rates &amp; validity matched to your Telegram account</div>
@@ -131,9 +138,13 @@
     let sessionPlans = [];
     let sessionLocked = false;
     let currentOrder = null;
+    let warmupOrderPromise = null;
+    let cfClient = null;
     let pollTimer = null;
     let autoCloseTimer = null;
     let modalOpening = false;
+    let activeOrderSig = null;
+    let paidRendered = false;
 
     function stopPolling() {
       if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
@@ -141,11 +152,84 @@
     }
     window.addEventListener("pagehide", stopPolling);
 
+    async function ensureCashfreeClient() {
+      if (cfClient) return cfClient;
+      if (typeof window.Cashfree === "function") {
+        cfClient = window.Cashfree({ mode: "production" });
+        return cfClient;
+      }
+      const start = Date.now();
+      while (Date.now() - start < 7000) {
+        await new Promise((r) => setTimeout(r, 40));
+        if (typeof window.Cashfree === "function") {
+          cfClient = window.Cashfree({ mode: "production" });
+          return cfClient;
+        }
+      }
+      throw new Error("Payment SDK failed to load. Please retry.");
+    }
+
+    async function ensurePlanOrder(plan, verifyBtn = null) {
+      if (currentOrder && currentOrder.plan_key === plan.plan_key) {
+        return currentOrder;
+      }
+      if (warmupOrderPromise && warmupOrderPromise.planKey === plan.plan_key) {
+        return warmupOrderPromise.promise;
+      }
+      const p = (async () => {
+        const res = await fetch(`${API_BASE}/tg/create-order`, {
+          method: "POST",
+          mode: "cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            init_data: initData || undefined,
+            start_param: startParam || undefined,
+            token: linkToken || undefined,
+            plan_key: plan.plan_key
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok || !data.payment_session_id) {
+          throw new Error(data.error || "Could not start payment.");
+        }
+        currentOrder = {
+          plan_key: plan.plan_key,
+          order_id: data.order_id,
+          sig: data.sig,
+          payment_session_id: data.payment_session_id
+        };
+        const ordEl = document.getElementById("tg-ord-id");
+        if (ordEl) ordEl.textContent = currentOrder.order_id;
+        if (verifyBtn) verifyBtn.style.display = "inline-flex";
+        return currentOrder;
+      })();
+      warmupOrderPromise = { planKey: plan.plan_key, promise: p };
+      try {
+        return await p;
+      } finally {
+        if (warmupOrderPromise && warmupOrderPromise.promise === p) {
+          warmupOrderPromise = null;
+        }
+      }
+    }
+
+    function checkActiveOrderNow() {
+      if (!activeOrderSig || !currentOrder || currentOrder.order_id !== activeOrderSig.orderId) return;
+      checkTgStatusOnce(currentOrder.order_id, currentOrder.sig)
+        .then((st) => { if (st.paid) showPaidBill(st, currentOrder.sig); })
+        .catch(() => {});
+    }
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") checkActiveOrderNow();
+    });
+    window.addEventListener("focus", checkActiveOrderNow);
+
     function esc(v) {
       return String(v ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[ch]));
     }
 
     function showPaidBill(data, sig, fulfillPoll = 0) {
+      paidRendered = true;
       stopPolling();
       if (tg?.BackButton) tg.BackButton.hide();
       if (tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
@@ -153,7 +237,7 @@
         ? `<a class="btn" id="tg-join-btn" href="${esc(data.invite_link)}" target="_blank" rel="noopener noreferrer">Open &amp; Join ${esc(data.channel_name || data.title)}</a>`
         : "";
       const autoCloseNote = isNativeMiniApp && data.fulfilled
-        ? `<p class="sub" id="autoclose-msg" style="color:var(--good);font-weight:700;margin-top:10px;text-align:center;">Access link delivered in chat. Closing Mini App in 2s...</p>`
+        ? `<p class="sub" id="autoclose-msg" style="color:var(--good);font-weight:700;margin-top:10px;text-align:center;">Access link delivered in chat. Returning to chat...</p>`
         : "";
       app.innerHTML = `
         <span class="tag good">Membership Bill &middot; PAID</span>
@@ -184,16 +268,17 @@
       const closeBtn = document.getElementById("close-tg-btn");
       if (closeBtn && isNativeMiniApp) closeBtn.onclick = () => tg.close();
 
-      if (!data.fulfilled && fulfillPoll < 6) {
+      if (!data.fulfilled && fulfillPoll < 8) {
         setTimeout(() => {
           checkTgStatusOnce(data.order_id, sig).then((next) => showPaidBill(next, sig, fulfillPoll + 1)).catch(() => {});
-        }, 1500);
+        }, 900);
         return;
       }
       if (isNativeMiniApp && data.fulfilled) {
+        activeOrderSig = null;
         autoCloseTimer = setTimeout(() => {
           try { tg.close(); } catch {}
-        }, 2000);
+        }, 1200);
       }
     }
 
@@ -242,78 +327,63 @@
     async function startPlanPayment(plan, btn, errBox, verifyBtn) {
       if (modalOpening) return;
       modalOpening = true;
-      errBox.style.display = "none";
-      btn.disabled = true;
-      const orig = btn.textContent;
-      btn.textContent = "Opening UPI Checkout...";
+      if (errBox) errBox.style.display = "none";
+      if (btn) btn.disabled = true;
+      const orig = btn ? btn.textContent : "";
+      if (btn) btn.textContent = "Opening UPI QR...";
 
       try {
-        if (typeof window.Cashfree !== "function") {
-          throw new Error("Payment SDK failed to load. Please retry.");
-        }
-        if (!currentOrder || currentOrder.plan_key !== plan.plan_key) {
-          const res = await fetch(`${API_BASE}/tg/create-order`, {
-            method: "POST",
-            mode: "cors",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              init_data: initData || undefined,
-              start_param: startParam || undefined,
-              token: linkToken || undefined,
-              plan_key: plan.plan_key
-            })
-          });
-          const data = await res.json();
-          if (!res.ok || !data.ok || !data.payment_session_id) {
-            throw new Error(data.error || "Could not start payment.");
-          }
-          currentOrder = {
-            plan_key: plan.plan_key,
-            order_id: data.order_id,
-            sig: data.sig,
-            payment_session_id: data.payment_session_id
-          };
-          const ordEl = document.getElementById("tg-ord-id");
-          if (ordEl) ordEl.textContent = currentOrder.order_id;
-          if (verifyBtn) verifyBtn.style.display = "inline-flex";
-        }
+        const [cashfree, order] = await Promise.all([
+          ensureCashfreeClient(),
+          ensurePlanOrder(plan, verifyBtn),
+        ]);
+        activeOrderSig = { orderId: order.order_id };
 
         stopPolling();
         let ticks = 0;
         pollTimer = setInterval(async () => {
           ticks += 1;
-          if (ticks > 90) { stopPolling(); return; }
+          if (ticks > 120) { stopPolling(); return; }
           try {
             const st = await checkTgStatusOnce(currentOrder.order_id, currentOrder.sig);
             if (st.paid) showPaidBill(st, currentOrder.sig);
           } catch {}
-        }, 3500);
+        }, 2000);
 
-        const cashfree = window.Cashfree({ mode: "production" });
         const result = await cashfree.checkout({
-          paymentSessionId: currentOrder.payment_session_id,
+          paymentSessionId: order.payment_session_id,
           redirectTarget: "_modal"
         });
-        const latest = await checkTgStatusOnce(currentOrder.order_id, currentOrder.sig).catch(() => null);
+        const latest = await checkTgStatusOnce(order.order_id, order.sig).catch(() => null);
         if (latest && latest.paid) {
-          showPaidBill(latest, currentOrder.sig);
-          return;
+          showPaidBill(latest, order.sig);
+          return true;
         }
         if (latest && (latest.status === "EXPIRED" || latest.status === "TERMINATED")) {
           currentOrder = null;
+          activeOrderSig = null;
           stopPolling();
         }
         if (result && result.error) {
-          errBox.textContent = result.error.message || "Payment modal closed.";
+          if (errBox) {
+            errBox.textContent = result.error.message || "Payment modal closed.";
+            errBox.style.display = "block";
+          }
+          return result.error.message || "Payment modal closed.";
+        }
+        return false;
+      } catch (err) {
+        if (errBox) {
+          errBox.textContent = err.message || "Checkout error.";
           errBox.style.display = "block";
         }
-      } catch (err) {
-        errBox.textContent = err.message || "Checkout error.";
-        errBox.style.display = "block";
+        return err.message || "Checkout error.";
       } finally {
         modalOpening = false;
-        btn.disabled = false;
-        btn.textContent = orig;
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = orig;
+        }
       }
     }
 
@@ -352,6 +422,10 @@
       if (backBtn) backBtn.onclick = () => renderPlanList(checkoutEnabled);
       if (checkoutEnabled !== false) {
         payBtn.onclick = () => startPlanPayment(plan, payBtn, errBox, verifyBtn);
+        if (sessionLocked && sessionPlans.length === 1) {
+          ensureCashfreeClient().catch(() => {});
+          ensurePlanOrder(plan, verifyBtn).catch(() => {});
+        }
         verifyBtn.onclick = async () => {
           if (!currentOrder) return;
           verifyBtn.disabled = true;
@@ -416,15 +490,16 @@
       if (!initData && !linkToken && !startParam) {
         userPill.textContent = "Telegram Only";
         app.innerHTML = `
-          <span class="tag warn">Telegram Mini App</span>
+          <span class="tag warn">Telegram Required</span>
           <h1>Open inside Telegram</h1>
-          <p class="sub">This checkout runs inside Telegram so your personal rates, selected plan, and channel invite sync automatically.</p>
+          <p class="sub">Open this checkout from the Telegram bot so your personal rates and channel invite sync automatically.</p>
           <a class="btn" href="/">Visit Public Storefront</a>
         `;
         return;
       }
 
       try {
+        const sdkPromise = ensureCashfreeClient().catch(() => null);
         const res = await fetch(`${API_BASE}/tg/session`, {
           method: "POST",
           mode: "cors",
@@ -433,7 +508,8 @@
             init_data: initData || undefined,
             start_param: startParam || undefined,
             token: linkToken || undefined,
-            plan_key: planHint || undefined
+            plan_key: planHint || undefined,
+            auto_order: true
           })
         });
         const data = await res.json();
@@ -442,9 +518,31 @@
         userPill.textContent = data.user?.username ? `@${data.user.username}` : `ID ${data.user?.id || ""}`;
         sessionPlans = Array.isArray(data.plans) ? data.plans : [];
         sessionLocked = Boolean(data.locked);
+        if (data.order && data.order.payment_session_id && data.order.order_id) {
+          currentOrder = {
+            plan_key: data.order.plan?.plan_key || data.preselected_plan || sessionPlans[0]?.plan_key || "",
+            order_id: data.order.order_id,
+            sig: data.order.sig,
+            payment_session_id: data.order.payment_session_id
+          };
+        }
         const pre = data.preselected_plan ? sessionPlans.find((p) => p.plan_key === data.preselected_plan) : null;
-        if (pre) {
-          renderPlanCheckout(pre, data.checkout_enabled !== false);
+        if (pre && data.checkout_enabled !== false) {
+          await sdkPromise;
+          const outcome = await startPlanPayment(pre, null, null, null);
+          if (outcome === true || paidRendered) return;
+          renderPlanCheckout(pre, true);
+          const verifyBtn = document.getElementById("tg-verify-btn");
+          const errBox = document.getElementById("tg-err");
+          if (verifyBtn && currentOrder && currentOrder.plan_key === pre.plan_key) {
+            verifyBtn.style.display = "inline-flex";
+          }
+          if (errBox && typeof outcome === "string" && outcome) {
+            errBox.textContent = outcome;
+            errBox.style.display = "block";
+          }
+        } else if (pre) {
+          renderPlanCheckout(pre, false);
         } else if (sessionLocked && !sessionPlans.length) {
           app.innerHTML = `<span class="tag warn">Unavailable</span><h1>Plan unavailable</h1><p class="sub">This plan is not eligible or no longer active for your account. Choose a plan in Telegram chat.</p>`;
         } else {
