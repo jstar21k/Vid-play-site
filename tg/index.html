@@ -353,16 +353,11 @@
       return `${location.origin}/tg/?plan=${encodeURIComponent(plan.plan_key)}&go=1`;
     }
 
-    async function openInExternalBrowser(plan, statusBox, verifyBtn) {
+    async function openInExternalBrowser(plan, verifyBtn) {
       const order = await ensurePlanOrder(plan, verifyBtn).catch(() => null);
       if (order) startOrderPolling(order);
+      if (verifyBtn && order) verifyBtn.style.display = "inline-flex";
       const extUrl = buildExternalCheckoutUrl(plan);
-      if (statusBox) {
-        statusBox.innerHTML = isAndroid
-          ? `Browser opened! Finish payment in <b>GPay / PhonePe / Paytm</b> — your access link arrives automatically in Telegram chat.<br><br>If Telegram still opened an internal window and UPI app fails, tap <b>&#8942; (top right) &rarr; Open in Chrome</b>.`
-          : `Browser opened! Complete payment in your UPI app — your access link arrives automatically in Telegram chat.`;
-        statusBox.style.display = "block";
-      }
       if (tg?.openLink) {
         const opts = isAndroid ? { try_instant_view: false, try_browser: "chrome" } : { try_instant_view: false };
         tg.openLink(extUrl, opts);
@@ -449,47 +444,28 @@
           <div class="row"><span class="k">Order ID</span><span class="v" id="tg-ord-id">${currentOrder && currentOrder.plan_key === plan.plan_key ? esc(currentOrder.order_id) : "Ready"}</span></div>
           <div class="row"><span class="k">Payable Amount</span><span class="v" style="font-size:1.25rem;">₹${Number(plan.amount)} INR</span></div>
         </div>
-        ${mobileInWebView ? `<div class="hint" style="margin:0 0 12px;">Telegram's in-app browser blocks <b>GPay / PhonePe / Paytm</b> redirects. Tap <b>&#8942; (top right) &rarr; Open in Chrome</b>, or scan QR below.</div>` : ""}
+        ${mobileInWebView ? `<div class="hint" style="margin:0 0 12px;">Tap <b>&#8942; (top right) &rarr; Open in Chrome</b> for GPay / PhonePe / Paytm.</div>` : ""}
         <button class="btn" id="tg-pay-btn" type="button" ${checkoutEnabled === false ? "disabled" : ""}>
-          ${checkoutEnabled === false
-            ? "Checkout Temporarily Unavailable"
-            : mobileInTelegram
-              ? `💳 Pay ₹${Number(plan.amount)} · GPay / PhonePe / Paytm`
-              : `💳 Pay ₹${Number(plan.amount)} via UPI`}
+          ${checkoutEnabled === false ? "Checkout Temporarily Unavailable" : `Pay ₹${Number(plan.amount)} via UPI`}
         </button>
-        ${mobileInTelegram ? `<p class="mini-note">Opens your mobile browser so GPay, PhonePe &amp; Paytm work smoothly without WebView crash.</p>` : ""}
-        ${mobileInTelegram || mobileInWebView ? `<button class="btn btn-ghost" id="tg-qr-btn" type="button" ${checkoutEnabled === false ? "disabled" : ""}>📷 Show QR Code Only (Scan from 2nd Phone)</button>` : ""}
-        <div class="hint" id="tg-browser-hint" style="display:none;"></div>
-        <button class="btn btn-ghost" id="tg-verify-btn" type="button" style="${currentOrder && currentOrder.plan_key === plan.plan_key ? "display:inline-flex;" : "display:none;"}">Verify Payment Status</button>
+        <button class="btn btn-ghost" id="tg-verify-btn" type="button" style="display:none;">Verify Payment Status</button>
         ${canSwitch ? `<button class="btn btn-ghost" id="tg-back-btn" type="button">Change Plan</button>` : ""}
         <div class="err" id="tg-err"></div>
       `;
       const payBtn = document.getElementById("tg-pay-btn");
-      const qrBtn = document.getElementById("tg-qr-btn");
-      const hintBox = document.getElementById("tg-browser-hint");
       const verifyBtn = document.getElementById("tg-verify-btn");
       const backBtn = document.getElementById("tg-back-btn");
       const errBox = document.getElementById("tg-err");
       if (backBtn) backBtn.onclick = () => renderPlanList(checkoutEnabled);
       if (checkoutEnabled !== false) {
         if (mobileInTelegram) {
-          payBtn.onclick = () => openInExternalBrowser(plan, hintBox, verifyBtn);
-          if (qrBtn) {
-            qrBtn.onclick = () => {
-              if (hintBox) {
-                hintBox.innerHTML = "Scan <b>Click to see QR</b> from another phone or save &amp; upload in GPay/Paytm. Avoid tapping UPI app icons inside Telegram.";
-                hintBox.style.display = "block";
-              }
-              startPlanPayment(plan, qrBtn, errBox, verifyBtn, "_modal");
-            };
-          }
+          payBtn.onclick = () => openInExternalBrowser(plan, verifyBtn);
         } else {
           payBtn.onclick = () => startPlanPayment(plan, payBtn, errBox, verifyBtn, isMobile ? "_self" : "_modal");
-          if (qrBtn) qrBtn.onclick = () => startPlanPayment(plan, qrBtn, errBox, verifyBtn, "_modal");
         }
         if (sessionLocked && sessionPlans.length === 1) {
           ensureCashfreeClient().catch(() => {});
-          ensurePlanOrder(plan, verifyBtn).catch(() => {});
+          ensurePlanOrder(plan, null).catch(() => {});
         }
         verifyBtn.onclick = async () => {
           if (!currentOrder) return;
