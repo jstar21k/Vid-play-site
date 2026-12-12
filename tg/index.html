@@ -8,10 +8,14 @@
   <title>Membership Checkout</title>
   <link rel="preconnect" href="https://vip-payment-bot.abhayrawani122-mini-earn.workers.dev" crossorigin />
   <link rel="preconnect" href="https://sdk.cashfree.com" crossorigin />
+  <link rel="preconnect" href="https://payments.cashfree.com" crossorigin />
   <link rel="preconnect" href="https://api.cashfree.com" crossorigin />
-  <link rel="dns-prefetch" href="https://payments.cashfree.com" />
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <script src="https://sdk.cashfree.com/js/v3/cashfree.js" async></script>
+  <script id="cf-sdk" src="https://sdk.cashfree.com/js/v3/cashfree.js" async></script>
+  <script>
+    if (!/(?:^\?|&)(?:go=1|order_id=)(?:&|$)/.test(location.search)) {
+      document.write('<script src="https://telegram.org/js/telegram-web-app.js"><\/script>');
+    }
+  </script>
   <style>
     :root {
       --bg: var(--tg-theme-bg-color, #070b16);
@@ -166,15 +170,22 @@
         cfClient = window.Cashfree({ mode: "production" });
         return cfClient;
       }
-      const start = Date.now();
-      while (Date.now() - start < 7000) {
-        await new Promise((r) => setTimeout(r, 40));
-        if (typeof window.Cashfree === "function") {
-          cfClient = window.Cashfree({ mode: "production" });
-          return cfClient;
-        }
-      }
-      throw new Error("Payment SDK failed to load. Please retry.");
+      await new Promise((resolve, reject) => {
+        const sdk = document.getElementById("cf-sdk");
+        let done = false;
+        const finish = (ok) => {
+          if (done) return;
+          done = true;
+          clearInterval(iv);
+          clearTimeout(to);
+          ok ? resolve() : reject(new Error("Payment SDK failed to load. Please retry."));
+        };
+        if (sdk) sdk.addEventListener("load", () => { if (typeof window.Cashfree === "function") finish(true); }, { once: true });
+        const iv = setInterval(() => { if (typeof window.Cashfree === "function") finish(true); }, 25);
+        const to = setTimeout(() => finish(typeof window.Cashfree === "function"), 8000);
+      });
+      cfClient = window.Cashfree({ mode: "production" });
+      return cfClient;
     }
 
     async function ensurePlanOrder(plan, verifyBtn = null) {
@@ -188,7 +199,7 @@
         const res = await fetch(`${API_BASE}/tg/create-order`, {
           method: "POST",
           mode: "cors",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "text/plain;charset=UTF-8" },
           body: JSON.stringify({
             init_data: initData || undefined,
             start_param: startParam || undefined,
@@ -386,7 +397,7 @@
 
         const result = await cashfree.checkout({
           paymentSessionId: order.payment_session_id,
-          redirectTarget
+          redirectTarget,
         });
         const latest = await checkTgStatusOnce(order.order_id, order.sig).catch(() => null);
         if (latest && latest.paid) {
@@ -544,7 +555,7 @@
         const res = await fetch(`${API_BASE}/tg/session`, {
           method: "POST",
           mode: "cors",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "text/plain;charset=UTF-8" },
           body: JSON.stringify({
             init_data: initData || undefined,
             start_param: startParam || undefined,
