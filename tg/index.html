@@ -123,16 +123,21 @@
     const sigParam = (params.get("s") || "").trim();
     const planHint = (params.get("plan") || "").trim().toLowerCase();
     const initData = tg && tg.initData ? tg.initData : "";
+    const startParam = String(tg?.initDataUnsafe?.start_param || params.get("startapp") || params.get("ctx") || "").trim().toLowerCase();
+    const isNativeMiniApp = Boolean(tg && tg.initData);
 
     const app = document.getElementById("app");
     const userPill = document.getElementById("user-pill");
     let sessionPlans = [];
+    let sessionLocked = false;
     let currentOrder = null;
     let pollTimer = null;
+    let autoCloseTimer = null;
     let modalOpening = false;
 
     function stopPolling() {
       if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+      if (autoCloseTimer) { clearTimeout(autoCloseTimer); autoCloseTimer = null; }
     }
     window.addEventListener("pagehide", stopPolling);
 
@@ -140,16 +145,20 @@
       return String(v ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[ch]));
     }
 
-    function showPaidBill(data, sig) {
+    function showPaidBill(data, sig, fulfillPoll = 0) {
       stopPolling();
+      if (tg?.BackButton) tg.BackButton.hide();
       if (tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
       const inviteBtn = data.invite_link
         ? `<a class="btn" id="tg-join-btn" href="${esc(data.invite_link)}" target="_blank" rel="noopener noreferrer">Open &amp; Join ${esc(data.channel_name || data.title)}</a>`
         : "";
+      const autoCloseNote = isNativeMiniApp && data.fulfilled
+        ? `<p class="sub" id="autoclose-msg" style="color:var(--good);font-weight:700;margin-top:10px;text-align:center;">Access link delivered in chat. Closing Mini App in 2s...</p>`
+        : "";
       app.innerHTML = `
         <span class="tag good">Membership Bill &middot; PAID</span>
         <h1>${esc(data.title)}</h1>
-        <p class="sub">${data.fulfilled ? "Payment confirmed and channel access activated." : "Payment confirmed! Activating your membership access..."}</p>
+        <p class="sub">${data.fulfilled ? "Payment confirmed! Your access link has been sent to your Telegram chat." : "Payment confirmed! Sending your channel invite to Telegram chat..."}</p>
         <div class="summary">
           <div class="row"><span class="k">Plan</span><span class="v">${esc(data.title)}</span></div>
           <div class="row"><span class="k">Channel</span><span class="v">${esc(data.channel_name || data.title)}</span></div>
@@ -159,10 +168,11 @@
           <div class="row"><span class="k">Amount Paid</span><span class="v">₹${Number(data.amount)} ${esc(data.currency || "INR")}</span></div>
           <div class="row"><span class="k">Order ID</span><span class="v">${esc(data.order_id)}</span></div>
           ${data.utr ? `<div class="row"><span class="k">Bank UTR</span><span class="v">${esc(data.utr)}</span></div>` : ""}
-          <div class="row"><span class="k">Status</span><span class="v" style="color: var(--good)">${data.fulfilled ? "ACTIVE" : "PAID"}</span></div>
+          <div class="row"><span class="k">Status</span><span class="v" style="color: var(--good)">${data.fulfilled ? "ACTIVE" : "CONFIRMING ACCESS..."}</span></div>
         </div>
         ${inviteBtn}
-        ${tg ? `<button class="btn ${data.invite_link ? "btn-ghost" : ""}" id="close-tg-btn" type="button">Return to Telegram Chat</button>` : `<a class="btn ${data.invite_link ? "btn-ghost" : ""}" href="/">Done</a>`}
+        ${isNativeMiniApp ? `<button class="btn ${data.invite_link ? "btn-ghost" : ""}" id="close-tg-btn" type="button">Return to Telegram Chat</button>` : ""}
+        ${autoCloseNote}
       `;
       const joinBtn = document.getElementById("tg-join-btn");
       if (joinBtn && data.invite_link && tg?.openTelegramLink) {
@@ -172,7 +182,19 @@
         };
       }
       const closeBtn = document.getElementById("close-tg-btn");
-      if (closeBtn && tg) closeBtn.onclick = () => tg.close();
+      if (closeBtn && isNativeMiniApp) closeBtn.onclick = () => tg.close();
+
+      if (!data.fulfilled && fulfillPoll < 6) {
+        setTimeout(() => {
+          checkTgStatusOnce(data.order_id, sig).then((next) => showPaidBill(next, sig, fulfillPoll + 1)).catch(() => {});
+        }, 1500);
+        return;
+      }
+      if (isNativeMiniApp && data.fulfilled) {
+        autoCloseTimer = setTimeout(() => {
+          try { tg.close(); } catch {}
+        }, 2000);
+      }
     }
 
     async function checkTgStatusOnce(orderId, sig) {
@@ -236,6 +258,7 @@
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               init_data: initData || undefined,
+              start_param: startParam || undefined,
               token: linkToken || undefined,
               plan_key: plan.plan_key
             })
@@ -295,9 +318,14 @@
     }
 
     function renderPlanCheckout(plan, checkoutEnabled) {
+      const canSwitch = !sessionLocked && sessionPlans.length > 1;
       if (tg?.BackButton) {
-        tg.BackButton.show();
-        tg.BackButton.onClick(() => renderPlanList(checkoutEnabled));
+        if (canSwitch) {
+          tg.BackButton.show();
+          tg.BackButton.onClick(() => renderPlanList(checkoutEnabled));
+        } else {
+          tg.BackButton.hide();
+        }
       }
       app.innerHTML = `
         <span class="tag">${esc(plan.channel_name || plan.title)}</span>
@@ -314,14 +342,14 @@
           ${checkoutEnabled === false ? "Checkout Temporarily Unavailable" : `Pay ₹${Number(plan.amount)} via UPI`}
         </button>
         <button class="btn btn-ghost" id="tg-verify-btn" type="button" style="display:none;">Verify Payment Status</button>
-        <button class="btn btn-ghost" id="tg-back-btn" type="button">All Plans</button>
+        ${canSwitch ? `<button class="btn btn-ghost" id="tg-back-btn" type="button">Change Plan</button>` : ""}
         <div class="err" id="tg-err"></div>
       `;
       const payBtn = document.getElementById("tg-pay-btn");
       const verifyBtn = document.getElementById("tg-verify-btn");
       const backBtn = document.getElementById("tg-back-btn");
       const errBox = document.getElementById("tg-err");
-      backBtn.onclick = () => renderPlanList(checkoutEnabled);
+      if (backBtn) backBtn.onclick = () => renderPlanList(checkoutEnabled);
       if (checkoutEnabled !== false) {
         payBtn.onclick = () => startPlanPayment(plan, payBtn, errBox, verifyBtn);
         verifyBtn.onclick = async () => {
@@ -385,12 +413,12 @@
       if (orderIdParam && sigParam) {
         return loadReceiptView(orderIdParam, sigParam);
       }
-      if (!initData && !linkToken) {
+      if (!initData && !linkToken && !startParam) {
         userPill.textContent = "Telegram Only";
         app.innerHTML = `
           <span class="tag warn">Telegram Mini App</span>
           <h1>Open inside Telegram</h1>
-          <p class="sub">This checkout connects directly to your Telegram account so personal discounts, real plan details, and membership validity stay accurate.</p>
+          <p class="sub">This checkout runs inside Telegram so your personal rates, selected plan, and channel invite sync automatically.</p>
           <a class="btn" href="/">Visit Public Storefront</a>
         `;
         return;
@@ -403,6 +431,7 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             init_data: initData || undefined,
+            start_param: startParam || undefined,
             token: linkToken || undefined,
             plan_key: planHint || undefined
           })
@@ -412,9 +441,12 @@
 
         userPill.textContent = data.user?.username ? `@${data.user.username}` : `ID ${data.user?.id || ""}`;
         sessionPlans = Array.isArray(data.plans) ? data.plans : [];
+        sessionLocked = Boolean(data.locked);
         const pre = data.preselected_plan ? sessionPlans.find((p) => p.plan_key === data.preselected_plan) : null;
         if (pre) {
           renderPlanCheckout(pre, data.checkout_enabled !== false);
+        } else if (sessionLocked && !sessionPlans.length) {
+          app.innerHTML = `<span class="tag warn">Unavailable</span><h1>Plan unavailable</h1><p class="sub">This plan is not eligible or no longer active for your account. Choose a plan in Telegram chat.</p>`;
         } else {
           renderPlanList(data.checkout_enabled !== false);
         }
