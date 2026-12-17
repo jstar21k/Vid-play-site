@@ -3,22 +3,82 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#FFE600" />
   <title>Order Support — VidPlays AI</title>
   <style>
-    body { margin: 0; background: #050711; color: #f4f7ff; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.6; }
-    .wrap { width: min(720px, calc(100% - 24px)); margin: 0 auto; padding: 28px 0 54px; }
-    a { color: #67e8f9; }
-    .card { background: #0d1224; border: 1px solid rgba(148,163,255,0.18); border-radius: 18px; padding: 22px; }
-    h1 { margin-top: 0; font-size: clamp(1.4rem, 4vw, 1.8rem); }
-    .box { background: rgba(5, 7, 17, 0.72); border: 1px solid rgba(148,163,255,0.16); border-radius: 14px; padding: 16px; margin-top: 16px; }
-    .btn { display: inline-block; margin-top: 14px; padding: 12px 18px; border-radius: 11px; background: linear-gradient(135deg, #7c3aed, #0891b2); color: #fff; font-weight: 700; text-decoration: none; border: 0; cursor: pointer; font-size: 0.94rem; }
-    p { color: #cbd5e1; font-size: 0.94rem; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background-color: #FFFDF5;
+      background-image:
+        linear-gradient(to right, rgba(17, 17, 17, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(17, 17, 17, 0.06) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: #111111;
+      font-family: "Space Grotesk", "Arial Black", "Segoe UI", system-ui, -apple-system, sans-serif;
+      line-height: 1.6;
+    }
+    .wrap { width: min(740px, calc(100% - 24px)); margin: 0 auto; padding: 28px 0 54px; }
+    a { color: #111111; }
+    .back-link {
+      display: inline-block;
+      margin-bottom: 18px;
+      padding: 7px 13px;
+      background: #FFFFFF;
+      border: 3px solid #111111;
+      box-shadow: 4px 4px 0px #111111;
+      font-weight: 900;
+      font-size: 0.86rem;
+      text-decoration: none;
+      text-transform: uppercase;
+    }
+    .card {
+      background: #FFFFFF;
+      border: 3px solid #111111;
+      box-shadow: 8px 8px 0px #111111;
+      padding: 24px;
+    }
+    .tag {
+      display: inline-block;
+      padding: 4px 10px;
+      background: #38F2FF;
+      border: 2px solid #111111;
+      box-shadow: 2px 2px 0px #111111;
+      font-size: 0.76rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    h1 { margin: 0 0 10px; font-size: clamp(1.45rem, 4vw, 1.9rem); font-weight: 900; text-transform: uppercase; }
+    .box {
+      background: #FFF8B8;
+      border: 3px solid #111111;
+      box-shadow: 5px 5px 0px #111111;
+      padding: 16px;
+      margin-top: 16px;
+    }
+    .btn {
+      display: inline-block;
+      padding: 11px 18px;
+      background: #FFE600;
+      color: #111111;
+      border: 3px solid #111111;
+      box-shadow: 4px 4px 0px #111111;
+      font-weight: 900;
+      text-decoration: none;
+      text-transform: uppercase;
+      font-size: 0.88rem;
+    }
+    .btn-alt { background: #FFFFFF; }
+    p { color: #3F3F46; font-size: 0.94rem; font-weight: 600; }
+    .box p { color: #111111; }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <p><a href="/">&larr; Back to VidPlays AI</a></p>
+    <a class="back-link" href="/">&larr; Back to VidPlays AI</a>
     <div class="card">
+      <span class="tag">Order Verification</span>
       <h1>Order Support &amp; Verification</h1>
       <p>Keep your <strong>Order ID</strong> and <strong>Bank UTR</strong> ready after completing UPI payment. Your live verification receipt appears automatically on the checkout screen right after payment settles.</p>
       <div class="box" id="receipt-box">
@@ -27,9 +87,9 @@
         <p style="margin: 0;"><strong>Receipt Verification:</strong> Visit your checkout confirmation link to confirm real-time payment &amp; UTR status.</p>
       </div>
       <div id="direct-status"></div>
-      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;">
-        <a class="btn" style="margin-top:0;" href="https://t.me/J_ST4R69" target="_blank" rel="noopener noreferrer">Message Support</a>
-        <a class="btn" style="margin-top:0;background:rgba(255,255,255,0.06);border:1px solid rgba(148,163,255,0.22);" href="/#plans">Browse Membership Passes</a>
+      <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:18px;">
+        <a class="btn" href="https://t.me/J_ST4R69" target="_blank" rel="noopener noreferrer">Message Support</a>
+        <a class="btn btn-alt" href="/#plans">Browse Passes</a>
       </div>
     </div>
   </div>
