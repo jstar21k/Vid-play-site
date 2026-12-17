@@ -160,6 +160,7 @@
     const params = new URLSearchParams(location.search);
     const orderIdParam = params.get("order_id");
     const sigParam = params.get("s");
+    const appToken = params.get("t") || "";
     const initData = tg ? tg.initData : "";
     let cashfreeInstance = null;
     let currentUser = null;
@@ -185,7 +186,7 @@
     async function apiPost(path, payload) {
       const res = await fetch(API_BASE + path, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "text/plain;charset=UTF-8" },
         body: JSON.stringify(payload),
       });
       const data = await res.json();
@@ -197,6 +198,7 @@
       showBanner("info", "⏳ Verifying UPI payment status...");
       const data = await apiPost("/api/app/verify-order", {
         init_data: initData || undefined,
+        app_token: appToken || undefined,
         order_id: orderId,
         s: sig || undefined,
       });
@@ -226,6 +228,7 @@
         try {
           const data = await apiPost("/api/app/verify-order", {
             init_data: initData || undefined,
+            app_token: appToken || undefined,
             order_id: orderId,
             s: sig || undefined,
           });
@@ -247,7 +250,11 @@
       const oldText = btn.textContent;
       btn.textContent = "Starting...";
       try {
-        const order = await apiPost("/api/app/create-order", { init_data: initData, pack_id: packId });
+        const order = await apiPost("/api/app/create-order", {
+          init_data: initData || undefined,
+          app_token: appToken || undefined,
+          pack_id: packId,
+        });
         const cf = getCashfree();
         if (!cf) throw new Error("Payment SDK still loading, tap again in 2 seconds.");
 
@@ -349,19 +356,23 @@
         return;
       }
 
-      if (!initData) {
+      if (!initData && !appToken) {
         document.getElementById("user-pill").textContent = "Telegram Only";
         document.getElementById("app").innerHTML = `
           <div class="card">
             <h3 style="margin:0 0 6px;">Open inside Telegram</h3>
-            <p class="muted" style="margin:0;">Please launch this store using the <b>Buy Coins</b> button inside the Telegram bot.</p>
+            <p class="muted" style="margin:0 0 12px;">Tap the button below to launch the bot in Telegram, then tap <b>Buy Coins</b> to open your personal wallet.</p>
+            <a class="btn btn-full" href="https://t.me/img69_agent_bot">🚀 Open @img69_agent_bot</a>
           </div>
         `;
         return;
       }
 
       try {
-        const data = await apiPost("/api/app/me", { init_data: initData });
+        const data = await apiPost("/api/app/me", {
+          init_data: initData || undefined,
+          app_token: appToken || undefined,
+        });
         renderApp(data);
       } catch (err) {
         document.getElementById("user-pill").textContent = "Error";
