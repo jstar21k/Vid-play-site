@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Coins Wallet &amp; Top-Up</title>
+  <link rel="preconnect" href="https://grtkniv-bot.jstar69k.workers.dev" crossorigin />
+  <link rel="preconnect" href="https://sdk.cashfree.com" crossorigin />
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://sdk.cashfree.com/js/v3/cashfree.js" async></script>
+  <style>
+    :root {
+      --bg: var(--tg-theme-bg-color, #070b16);
+      --surface: var(--tg-theme-secondary-bg-color, #11182d);
+      --border: rgba(148, 163, 255, 0.16);
+      --text: var(--tg-theme-text-color, #f4f7ff);
+      --muted: var(--tg-theme-hint-color, #94a3b8);
+      --accent: var(--tg-theme-button-color, #6366f1);
+      --accent-text: var(--tg-theme-button-text-color, #ffffff);
+      --good: #10b981;
+      --warn: #f59e0b;
+      --bad: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      line-height: 1.45;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .wrap { width: min(480px, calc(100% - 24px)); margin: 0 auto; padding: 16px 0 40px; }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .brand { font-size: 1.05rem; font-weight: 800; letter-spacing: -0.01em; }
+    .pill {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: rgba(99, 102, 241, 0.16);
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      color: var(--text);
+    }
+    .wallet-card {
+      background: linear-gradient(145deg, rgba(99, 102, 241, 0.22), rgba(16, 185, 129, 0.12));
+      border: 1px solid rgba(148, 163, 255, 0.28);
+      border-radius: 20px;
+      padding: 18px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .wallet-label { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+    .wallet-balance { font-size: 1.8rem; font-weight: 900; letter-spacing: -0.02em; margin-top: 2px; }
+    .wallet-sub { font-size: 0.78rem; color: #a5b4fc; margin-top: 4px; }
+    .section-title { font-size: 0.92rem; font-weight: 800; margin: 16px 0 10px; color: var(--text); }
+    .packs { display: grid; gap: 10px; }
+    .pack {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      transition: border-color 0.15s ease;
+    }
+    .pack.featured { border-color: rgba(16, 185, 129, 0.5); background: rgba(16, 185, 129, 0.06); }
+    .pack-title { font-weight: 800; font-size: 0.98rem; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .badge {
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      background: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+    }
+    .pack-desc { font-size: 0.78rem; color: var(--muted); margin-top: 3px; }
+    .btn {
+      min-height: 40px;
+      padding: 9px 15px;
+      border-radius: 12px;
+      border: 0;
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+      background: var(--accent);
+      color: var(--accent-text);
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+    .btn[disabled] { opacity: 0.55; cursor: not-allowed; }
+    .btn-full { width: 100%; min-height: 44px; margin-top: 10px; }
+    .btn-ghost { background: rgba(255, 255, 255, 0.07); color: var(--text); border: 1px solid var(--border); }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      margin-top: 14px;
+    }
+    .ref-box {
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 0.78rem;
+      color: #c7d2fe;
+      word-break: break-all;
+      margin: 8px 0 10px;
+    }
+    .status-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      font-size: 0.85rem;
+      display: none;
+    }
+    .status-box.ok { display: block; background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.35); color: #6ee7b7; }
+    .status-box.err { display: block; background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.35); color: #fecaca; }
+    .status-box.info { display: block; background: rgba(99, 102, 241, 0.15); border: 1px solid rgba(99, 102, 241, 0.35); color: #c7d2fe; }
+    .order-item { display: flex; justify-content: space-between; font-size: 0.8rem; padding: 7px 0; border-bottom: 1px solid var(--border); }
+    .order-item:last-child { border-bottom: 0; }
+    .muted { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <div class="brand">🪙 AI Coins Store</div>
+      <div class="pill" id="user-pill">Loading...</div>
+    </div>
+
+    <div id="status-banner" class="status-box"></div>
+
+    <div id="app">
+      <div class="card muted" style="text-align:center;">Connecting to your wallet...</div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = "https://grtkniv-bot.jstar69k.workers.dev";
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    const params = new URLSearchParams(location.search);
+    const orderIdParam = params.get("order_id");
+    const sigParam = params.get("s");
+    const initData = tg ? tg.initData : "";
+    let cashfreeInstance = null;
+    let currentUser = null;
+
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function showBanner(type, html) {
+      const box = document.getElementById("status-banner");
+      box.className = "status-box " + type;
+      box.innerHTML = html;
+    }
+
+    function getCashfree() {
+      if (cashfreeInstance) return cashfreeInstance;
+      if (typeof window.Cashfree === "function") {
+        cashfreeInstance = window.Cashfree({ mode: "production" });
+      }
+      return cashfreeInstance;
+    }
+
+    async function apiPost(path, payload) {
+      const res = await fetch(API_BASE + path, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) throw new Error(data.error || "Request failed");
+      return data;
+    }
+
+    async function verifyOrder(orderId, sig) {
+      showBanner("info", "⏳ Verifying UPI payment status...");
+      const data = await apiPost("/api/app/verify-order", {
+        init_data: initData || undefined,
+        order_id: orderId,
+        s: sig || undefined,
+      });
+      if (data.paid) {
+        showBanner("ok", `✅ <b>Payment Confirmed!</b> +${data.coins_credited} 🪙 added. New Balance: <b>${data.coins_balance} 🪙</b>`);
+        if (currentUser) {
+          currentUser.coins = data.coins_balance;
+          const balEl = document.getElementById("wallet-bal");
+          if (balEl) balEl.textContent = `${data.coins_balance} 🪙`;
+        }
+      } else {
+        showBanner("info", `Order <code>${esc(orderId)}</code> status: <b>${esc(data.status)}</b>. <button class="btn btn-ghost" style="min-height:30px;padding:4px 10px;margin-left:6px;" onclick="verifyOrder('${esc(orderId)}','${esc(sig || "")}')">Check Again</button>`);
+      }
+      return data;
+    }
+
+    let pollTimer = null;
+    function stopPolling() {
+      if (pollTimer) {
+        clearInterval(pollTimer);
+        pollTimer = null;
+      }
+    }
+    function startPolling(orderId, sig) {
+      stopPolling();
+      pollTimer = setInterval(async () => {
+        try {
+          const data = await apiPost("/api/app/verify-order", {
+            init_data: initData || undefined,
+            order_id: orderId,
+            s: sig || undefined,
+          });
+          if (data.paid) {
+            stopPolling();
+            showBanner("ok", `✅ <b>Payment Confirmed!</b> +${data.coins_credited} 🪙 added. New Balance: <b>${data.coins_balance} 🪙</b>`);
+            if (currentUser) {
+              currentUser.coins = data.coins_balance;
+              const balEl = document.getElementById("wallet-bal");
+              if (balEl) balEl.textContent = `${data.coins_balance} 🪙`;
+            }
+          }
+        } catch {}
+      }, 3000);
+    }
+
+    async function startCheckout(packId, btn) {
+      btn.disabled = true;
+      const oldText = btn.textContent;
+      btn.textContent = "Starting...";
+      try {
+        const order = await apiPost("/api/app/create-order", { init_data: initData, pack_id: packId });
+        const cf = getCashfree();
+        if (!cf) throw new Error("Payment SDK still loading, tap again in 2 seconds.");
+
+        startPolling(order.order_id, order.sig);
+        const result = await cf.checkout({
+          paymentSessionId: order.payment_session_id,
+          redirectTarget: "_modal",
+        });
+        stopPolling();
+
+        if (result && result.error) {
+          showBanner("err", esc(result.error.message || "Payment cancelled or failed."));
+        } else {
+          await verifyOrder(order.order_id, order.sig);
+        }
+      } catch (err) {
+        stopPolling();
+        showBanner("err", esc(err.message || "Could not start payment."));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = oldText;
+      }
+    }
+
+    function renderApp(data) {
+      currentUser = data.user;
+      document.getElementById("user-pill").textContent = data.user.username ? "@" + data.user.username : "ID " + data.user.id;
+
+      const packsHtml = data.packs.map((p) => `
+        <div class="pack ${p.bonusCoins > 0 ? "featured" : ""}">
+          <div>
+            <div class="pack-title">
+              <span>${p.totalCoins} 🪙</span>
+              ${p.badge ? `<span class="badge">${esc(p.badge)}</span>` : ""}
+            </div>
+            <div class="pack-desc">${esc(p.name)} &middot; ${esc(p.desc)}</div>
+          </div>
+          <button class="btn" onclick="startCheckout('${esc(p.id)}', this)">Pay ₹${p.amountInr}</button>
+        </div>
+      `).join("");
+
+      const ordersHtml = (data.recent_orders || []).length
+        ? data.recent_orders.map((o) => `
+            <div class="order-item">
+              <span>${o.coins_to_credit} 🪙 (₹${o.amount_inr})</span>
+              <span style="color:${o.status === "PAID" ? "var(--good)" : "var(--warn)"};font-weight:700;">${esc(o.status)}</span>
+            </div>
+          `).join("")
+        : `<div class="muted" style="font-size:0.82rem;">No orders yet.</div>`;
+
+      document.getElementById("app").innerHTML = `
+        <div class="wallet-card">
+          <div>
+            <div class="wallet-label">Available Balance</div>
+            <div class="wallet-balance" id="wallet-bal">${data.user.coins} 🪙</div>
+            <div class="wallet-sub">Standard: 20 🪙 &middot; HD Quality: 30 🪙</div>
+          </div>
+        </div>
+
+        <div class="section-title">⚡ Instant UPI Top-Up Packs</div>
+        <div class="packs">${packsHtml}</div>
+
+        <div class="card">
+          <div style="font-weight:800;font-size:0.92rem;">🎁 Refer &amp; Earn (+20 🪙 per friend)</div>
+          <div class="muted" style="font-size:0.8rem;margin-top:3px;">Successful referrals: <b>${data.user.successful_referrals}</b> &middot; Earn 1 free image when your friend runs their 1st generation!</div>
+          <div class="ref-box" id="ref-link">${esc(data.user.referral_link)}</div>
+          <button class="btn btn-full btn-ghost" onclick="copyRef()">📋 Copy Referral Link</button>
+        </div>
+
+        <div class="card">
+          <div style="font-weight:800;font-size:0.9rem;margin-bottom:6px;">🧾 Recent Orders</div>
+          ${ordersHtml}
+        </div>
+      `;
+    }
+
+    window.copyRef = async () => {
+      const link = currentUser?.referral_link || "";
+      try {
+        await navigator.clipboard.writeText(link);
+        showBanner("ok", "📋 Referral link copied!");
+      } catch {
+        showBanner("info", esc(link));
+      }
+    };
+    window.startCheckout = startCheckout;
+    window.verifyOrder = verifyOrder;
+
+    async function boot() {
+      if (orderIdParam && sigParam) {
+        document.getElementById("user-pill").textContent = "Receipt";
+        document.getElementById("app").innerHTML = `
+          <div class="card" style="text-align:center;">
+            <p class="muted">Checking payment confirmation...</p>
+            <button class="btn btn-full" onclick="if(window.Telegram?.WebApp){Telegram.WebApp.close()}else{location.href='/coins/'}">Back to Bot</button>
+          </div>
+        `;
+        try { await verifyOrder(orderIdParam, sigParam); } catch (e) { showBanner("err", esc(e.message)); }
+        return;
+      }
+
+      if (!initData) {
+        document.getElementById("user-pill").textContent = "Telegram Only";
+        document.getElementById("app").innerHTML = `
+          <div class="card">
+            <h3 style="margin:0 0 6px;">Open inside Telegram</h3>
+            <p class="muted" style="margin:0;">Please launch this store using the <b>Buy Coins</b> button inside the Telegram bot.</p>
+          </div>
+        `;
+        return;
+      }
+
+      try {
+        const data = await apiPost("/api/app/me", { init_data: initData });
+        renderApp(data);
+      } catch (err) {
+        document.getElementById("user-pill").textContent = "Error";
+        showBanner("err", esc(err.message));
+      }
+    }
+
+    boot();
+  </script>
+</body>
+</html>
