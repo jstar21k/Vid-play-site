@@ -430,8 +430,8 @@
         <div class="packs">${packsHtml}</div>
 
         <div class="card card-yellow" style="margin-top:16px;">
-          <div style="font-weight:900;font-size:0.95rem;">🎁 Refer &amp; Earn (+20 🪙 per friend)</div>
-          <div style="font-size:0.8rem;font-weight:600;margin-top:3px;">Successful referrals: <b>${data.user.successful_referrals}</b> &bull; Earn 1 free image when your friend completes their 1st generation!</div>
+          <div style="font-weight:900;font-size:0.95rem;">🎁 Refer &amp; Earn (+30 🪙 on Top-Up)</div>
+          <div style="font-size:0.8rem;font-weight:600;margin-top:3px;">Rewarded referrals: <b>${data.user.successful_referrals}</b> &bull; Earn <b>+30 🪙</b> when your invited friend completes their 1st Top-Up!</div>
           <div class="ref-box">${esc(data.user.referral_link)}</div>
           <button class="btn btn-light btn-full" onclick="copyRef()">📋 Copy Referral Link</button>
         </div>
@@ -447,7 +447,7 @@
       const link = currentUser?.referral_link || "";
       try {
         await navigator.clipboard.writeText(link);
-        showBanner("ok", "📋 Referral link copied! Share it with friends to earn +20 🪙 each.");
+        showBanner("ok", "📋 Referral link copied! Earn +30 🪙 when your friend completes their 1st Top-Up.");
       } catch {
         showBanner("info", esc(link));
       }
