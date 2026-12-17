@@ -360,7 +360,7 @@
           const extUrl = `${location.origin}/coins/?t=${encodeURIComponent(appToken)}&pack=${encodeURIComponent(packId)}&go=1`;
           showBanner(
             "info",
-            `🌐 Opening secure UPI checkout in browser... <button class="btn btn-light" style="padding:5px 10px;margin-left:6px;font-size:0.76rem;" onclick="verifyOrder('${esc(order.order_id)}','${esc(order.sig)}')">Verify Payment</button>`
+            `🌐 Opening secure UPI checkout in browser...<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;"><a class="btn btn-light" style="padding:6px 11px;font-size:0.78rem;" href="${esc(extUrl)}" target="_blank" rel="noopener">Open UPI Page</a><button class="btn btn-light" style="padding:6px 11px;font-size:0.78rem;" onclick="verifyOrder('${esc(order.order_id)}','${esc(order.sig)}')">Verify Payment</button></div>`
           );
           if (tg && typeof tg.openLink === "function") {
             const opts = isAndroid ? { try_instant_view: false, try_browser: "chrome" } : { try_instant_view: false };
