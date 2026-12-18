@@ -430,7 +430,7 @@
             <div>
               <div class="wallet-label">Available Balance</div>
               <div class="wallet-val" id="wallet-bal">${data.user.coins} Coins</div>
-              <div class="wallet-meta">Standard: 20 Coins &bull; HD Studio: 30 Coins</div>
+              <div class="wallet-meta">V1 Budget: 10 Coins per edit</div>
             </div>
           </div>
         </div>
@@ -442,8 +442,8 @@
         <div class="packs">${packsHtml}</div>
 
         <div class="card card-yellow" style="margin-top:16px;">
-          <div style="font-weight:900;font-size:0.95rem;">🎁 Refer &amp; Earn (+30 Coins on Top-Up)</div>
-          <div style="font-size:0.8rem;font-weight:600;margin-top:3px;">Rewarded referrals: <b>${data.user.successful_referrals}</b> &bull; Earn <b>+30 Coins</b> when your invited friend completes their 1st Top-Up!</div>
+          <div style="font-weight:900;font-size:0.95rem;">🎁 Refer &amp; Earn (+10 Coins on Top-Up)</div>
+          <div style="font-size:0.8rem;font-weight:600;margin-top:3px;">Rewarded referrals: <b>${data.user.successful_referrals}</b> &bull; Earn <b>+10 Coins</b> when your invited friend completes their 1st Top-Up!</div>
           <div class="ref-box">${esc(data.user.referral_link)}</div>
           <button class="btn btn-light btn-full" onclick="copyRef()">📋 Copy Referral Link</button>
         </div>
@@ -459,7 +459,7 @@
       const link = currentUser?.referral_link || "";
       try {
         await navigator.clipboard.writeText(link);
-        showBanner("ok", "📋 Referral link copied! Earn +30 Coins when your friend completes their 1st Top-Up.");
+        showBanner("ok", "📋 Referral link copied! Earn +10 Coins when your friend completes their 1st Top-Up.");
       } catch {
         showBanner("info", esc(link));
       }
