@@ -249,20 +249,35 @@
         cfClient = window.Cashfree({ mode: "production" });
         return cfClient;
       }
-      await new Promise((resolve, reject) => {
-        const sdk = document.getElementById("cf-sdk");
-        let done = false;
-        const finish = (ok) => {
-          if (done) return;
-          done = true;
-          clearInterval(iv);
-          clearTimeout(to);
-          ok ? resolve() : reject(new Error("Payment SDK could not load. Please retry."));
-        };
-        if (sdk) sdk.addEventListener("load", () => { if (typeof window.Cashfree === "function") finish(true); }, { once: true });
-        const iv = setInterval(() => { if (typeof window.Cashfree === "function") finish(true); }, 30);
-        const to = setTimeout(() => finish(typeof window.Cashfree === "function"), 8000);
-      });
+      const loadSdkScript = (bust = false) =>
+        new Promise((resolve, reject) => {
+          let sdk = document.getElementById("cf-sdk");
+          if (bust || !sdk) {
+            if (sdk) sdk.remove();
+            sdk = document.createElement("script");
+            sdk.id = "cf-sdk";
+            sdk.src = "https://sdk.cashfree.com/js/v3/cashfree.js" + (bust ? "?r=" + Date.now() : "");
+            sdk.async = true;
+            document.head.appendChild(sdk);
+          }
+          let done = false;
+          const finish = (ok) => {
+            if (done) return;
+            done = true;
+            clearInterval(iv);
+            clearTimeout(to);
+            ok ? resolve() : reject(new Error("Payment SDK could not load. Please retry."));
+          };
+          sdk.addEventListener("load", () => { if (typeof window.Cashfree === "function") finish(true); }, { once: true });
+          sdk.addEventListener("error", () => finish(false), { once: true });
+          const iv = setInterval(() => { if (typeof window.Cashfree === "function") finish(true); }, 30);
+          const to = setTimeout(() => finish(typeof window.Cashfree === "function"), 7000);
+        });
+      try {
+        await loadSdkScript(false);
+      } catch {
+        await loadSdkScript(true);
+      }
       cfClient = window.Cashfree({ mode: "production" });
       return cfClient;
     }
@@ -273,8 +288,12 @@
         headers: { "Content-Type": "text/plain;charset=UTF-8" },
         body: JSON.stringify(payload),
       });
-      const data = await res.json();
-      if (!res.ok || !data.ok) throw new Error(data.error || "Request failed");
+      const raw = await res.text();
+      let data = null;
+      try { data = raw ? JSON.parse(raw) : null; } catch {}
+      if (!res.ok || !data || !data.ok) {
+        throw new Error((data && data.error) || ("Server error (" + res.status + "). Please retry."));
+      }
       return data;
     }
 
@@ -354,19 +373,29 @@
           pack_id: packId,
         });
 
-        // Mobile Telegram WebView blocks UPI app intents; open external Chrome/Safari automatically
-        if (isNativeMiniApp && isMobile) {
+        // Mobile Telegram WebView blocks UPI app intents; open external Chrome/Safari cleanly with safe fallbacks
+        if (isNativeMiniApp && isMobile && appToken) {
           startPolling(order.order_id, order.sig);
           const extUrl = `${location.origin}/coins/?t=${encodeURIComponent(appToken)}&pack=${encodeURIComponent(packId)}&go=1`;
           showBanner(
             "info",
-            `🌐 Opening secure UPI checkout in browser...<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;"><a class="btn btn-light" style="padding:6px 11px;font-size:0.78rem;" href="${esc(extUrl)}" target="_blank" rel="noopener">Open UPI Page</a><button class="btn btn-light" style="padding:6px 11px;font-size:0.78rem;" onclick="verifyOrder('${esc(order.order_id)}','${esc(order.sig)}')">Verify Payment</button></div>`
+            `🌐 Opening secure UPI checkout in browser...<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;"><a class="btn" style="padding:7px 12px;font-size:0.8rem;" href="${esc(extUrl)}" target="_blank" rel="noopener">Open UPI Checkout</a><button class="btn btn-light" style="padding:7px 12px;font-size:0.8rem;" onclick="verifyOrder('${esc(order.order_id)}','${esc(order.sig)}')">Verify Payment</button></div>`
           );
+          let opened = false;
           if (tg && typeof tg.openLink === "function") {
-            const opts = isAndroid ? { try_instant_view: false, try_browser: "chrome" } : { try_instant_view: false };
-            tg.openLink(extUrl, opts);
-          } else {
-            window.open(extUrl, "_blank", "noopener");
+            try {
+              const opts = isAndroid ? { try_instant_view: false, try_browser: "chrome" } : { try_instant_view: false };
+              tg.openLink(extUrl, opts);
+              opened = true;
+            } catch {
+              try {
+                tg.openLink(extUrl);
+                opened = true;
+              } catch {}
+            }
+          }
+          if (!opened) {
+            try { window.open(extUrl, "_blank", "noopener"); } catch {}
           }
           return;
         }
@@ -476,7 +505,10 @@
             <a class="btn btn-full" href="https://t.me/img69_agent_bot">🚀 Return to Telegram Bot</a>
           </div>
         `;
-        try { await verifyOrder(orderIdParam, sigParam); } catch (e) { showBanner("err", esc(e.message)); }
+        try {
+          const st = await verifyOrder(orderIdParam, sigParam);
+          if (st && !st.paid) startPolling(orderIdParam, sigParam);
+        } catch (e) { showBanner("err", esc(e.message)); }
         return;
       }
 
