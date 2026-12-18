@@ -288,11 +288,11 @@
       });
       if (data.paid) {
         stopPolling();
-        showBanner("ok", `✅ Payment Confirmed! +${data.coins_credited} 🪙 added. New Balance: ${data.coins_balance} 🪙`);
+        showBanner("ok", `✅ Payment Confirmed! +${data.coins_credited} Coins added. New Balance: ${data.coins_balance} Coins`);
         if (currentUser) {
           currentUser.coins = data.coins_balance;
           const balEl = document.getElementById("wallet-bal");
-          if (balEl) balEl.textContent = `${data.coins_balance} 🪙`;
+          if (balEl) balEl.textContent = `${data.coins_balance} Coins`;
         }
       } else {
         showBanner(
@@ -315,11 +315,11 @@
           });
           if (data.paid) {
             stopPolling();
-            showBanner("ok", `✅ Payment Confirmed! +${data.coins_credited} 🪙 added. New Balance: ${data.coins_balance} 🪙`);
+            showBanner("ok", `✅ Payment Confirmed! +${data.coins_credited} Coins added. New Balance: ${data.coins_balance} Coins`);
             if (currentUser) {
               currentUser.coins = data.coins_balance;
               const balEl = document.getElementById("wallet-bal");
-              if (balEl) balEl.textContent = `${data.coins_balance} 🪙`;
+              if (balEl) balEl.textContent = `${data.coins_balance} Coins`;
             }
           }
         } catch {}
@@ -390,11 +390,14 @@
 
       const packsHtml = data.packs.map((p) => {
         const cls = p.id === "pack_1000" ? "best" : p.bonusCoins > 0 ? "popular" : "";
+        const strike = p.normalCoins && p.totalCoins > p.normalCoins
+          ? `<span style="text-decoration:line-through;color:var(--muted);font-size:0.85rem;font-weight:700;">${p.normalCoins}</span> `
+          : "";
         return `
           <div class="pack ${cls}">
             <div>
               <div class="pack-coins">
-                <span>${p.totalCoins} 🪙</span>
+                <span>${strike}${p.totalCoins} Coins</span>
                 ${p.badge ? `<span class="badge">${esc(p.badge)}</span>` : ""}
               </div>
               <div class="pack-desc">${esc(p.name)} &bull; ${esc(p.desc)}</div>
@@ -404,10 +407,18 @@
         `;
       }).join("");
 
+      const saleHtml = data.sale && data.sale.active
+        ? `<div class="card card-yellow" style="padding:12px 14px;">
+             <div style="font-weight:900;font-size:0.95rem;">${esc(data.sale.badge || "🔥 FRIDAY FLASH SALE")}</div>
+             <div style="font-size:0.82rem;font-weight:800;margin-top:2px;">${esc(data.sale.title || "+30% Extra Coins — Today Only!")}</div>
+             <div style="font-size:0.75rem;font-weight:600;color:var(--muted);margin-top:2px;">${esc(data.sale.subtitle || "")}</div>
+           </div>`
+        : "";
+
       const ordersHtml = (data.recent_orders || []).length
         ? data.recent_orders.map((o) => `
             <div class="order-row">
-              <span>${o.coins_to_credit} 🪙 (₹${o.amount_inr})</span>
+              <span>${o.coins_to_credit} Coins (₹${o.amount_inr})</span>
               <span>${esc(o.status)}</span>
             </div>
           `).join("")
@@ -418,20 +429,21 @@
           <div class="wallet-grid">
             <div>
               <div class="wallet-label">Available Balance</div>
-              <div class="wallet-val" id="wallet-bal">${data.user.coins} 🪙</div>
-              <div class="wallet-meta">Standard: 20 🪙 &bull; HD Quality: 30 🪙</div>
+              <div class="wallet-val" id="wallet-bal">${data.user.coins} Coins</div>
+              <div class="wallet-meta">Standard: 20 Coins &bull; HD Studio: 30 Coins</div>
             </div>
           </div>
         </div>
 
+        ${saleHtml}
         ${isBrowserHandoff && isAndroidWebView ? `<div class="banner info" style="display:block;">Tip: Tap <b>&#8942; (top right) &rarr; Open in Chrome</b> if UPI apps do not launch.</div>` : ""}
 
         <div class="section-title">⚡ Instant UPI Top-Up Packs</div>
         <div class="packs">${packsHtml}</div>
 
         <div class="card card-yellow" style="margin-top:16px;">
-          <div style="font-weight:900;font-size:0.95rem;">🎁 Refer &amp; Earn (+30 🪙 on Top-Up)</div>
-          <div style="font-size:0.8rem;font-weight:600;margin-top:3px;">Rewarded referrals: <b>${data.user.successful_referrals}</b> &bull; Earn <b>+30 🪙</b> when your invited friend completes their 1st Top-Up!</div>
+          <div style="font-weight:900;font-size:0.95rem;">🎁 Refer &amp; Earn (+30 Coins on Top-Up)</div>
+          <div style="font-size:0.8rem;font-weight:600;margin-top:3px;">Rewarded referrals: <b>${data.user.successful_referrals}</b> &bull; Earn <b>+30 Coins</b> when your invited friend completes their 1st Top-Up!</div>
           <div class="ref-box">${esc(data.user.referral_link)}</div>
           <button class="btn btn-light btn-full" onclick="copyRef()">📋 Copy Referral Link</button>
         </div>
@@ -447,7 +459,7 @@
       const link = currentUser?.referral_link || "";
       try {
         await navigator.clipboard.writeText(link);
-        showBanner("ok", "📋 Referral link copied! Earn +30 🪙 when your friend completes their 1st Top-Up.");
+        showBanner("ok", "📋 Referral link copied! Earn +30 Coins when your friend completes their 1st Top-Up.");
       } catch {
         showBanner("info", esc(link));
       }
